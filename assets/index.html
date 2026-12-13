@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LapiCleaner</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="mode-easy">
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" title="LapiCleaner">
+          <!-- Crisp 16x16 Retro-Bit Cleaning Broom Pixel Art SVG -->
+          <svg viewBox="0 0 16 16" shape-rendering="crispEdges" class="pixel-svg">
+            <rect x="2" y="0" width="12" height="1" fill="#00e5ff"/>
+            <rect x="1" y="1" width="1" height="1" fill="#00e5ff"/><rect x="14" y="1" width="1" height="1" fill="#00e5ff"/>
+            <rect x="2" y="1" width="12" height="14" fill="#0a0c16"/>
+            <rect x="1" y="2" width="14" height="12" fill="#0a0c16"/>
+            <rect x="0" y="2" width="1" height="12" fill="#00e5ff"/><rect x="15" y="2" width="1" height="12" fill="#00e5ff"/>
+            <rect x="1" y="14" width="1" height="1" fill="#00e5ff"/><rect x="14" y="14" width="1" height="1" fill="#00e5ff"/>
+            <rect x="2" y="15" width="12" height="1" fill="#00e5ff"/>
+            <!-- Handle -->
+            <rect x="11" y="2" width="2" height="1" fill="#7c3aed"/>
+            <rect x="10" y="3" width="1" height="1" fill="#7c3aed"/><rect x="11" y="3" width="1" height="1" fill="#38bdf8"/><rect x="12" y="3" width="1" height="1" fill="#7c3aed"/>
+            <rect x="9" y="4" width="1" height="1" fill="#7c3aed"/><rect x="10" y="4" width="1" height="1" fill="#38bdf8"/><rect x="11" y="4" width="1" height="1" fill="#7c3aed"/>
+            <rect x="8" y="5" width="1" height="1" fill="#7c3aed"/><rect x="9" y="5" width="1" height="1" fill="#38bdf8"/><rect x="10" y="5" width="1" height="1" fill="#7c3aed"/>
+            <!-- Collar -->
+            <rect x="7" y="6" width="1" height="1" fill="#db2777"/><rect x="8" y="6" width="1" height="1" fill="#f472b6"/><rect x="9" y="6" width="1" height="1" fill="#db2777"/>
+            <rect x="6" y="7" width="1" height="1" fill="#db2777"/><rect x="7" y="7" width="2" height="1" fill="#f472b6"/><rect x="9" y="7" width="1" height="1" fill="#db2777"/>
+            <!-- Gold Bristles -->
+            <rect x="5" y="8" width="2" height="1" fill="#f59e0b"/><rect x="7" y="8" width="1" height="1" fill="#f472b6"/><rect x="8" y="8" width="1" height="1" fill="#db2777"/>
+            <rect x="4" y="9" width="1" height="1" fill="#f59e0b"/><rect x="5" y="9" width="1" height="1" fill="#fde047"/><rect x="6" y="9" width="1" height="1" fill="#f59e0b"/><rect x="7" y="9" width="1" height="1" fill="#fde047"/><rect x="8" y="9" width="1" height="1" fill="#f59e0b"/>
+            <rect x="3" y="10" width="1" height="1" fill="#f59e0b"/><rect x="4" y="10" width="1" height="1" fill="#fde047"/><rect x="5" y="10" width="1" height="1" fill="#f59e0b"/><rect x="6" y="10" width="1" height="1" fill="#fde047"/><rect x="7" y="10" width="2" height="1" fill="#f59e0b"/>
+            <rect x="2" y="11" width="1" height="1" fill="#f59e0b"/><rect x="3" y="11" width="1" height="1" fill="#fde047"/><rect x="4" y="11" width="1" height="1" fill="#f59e0b"/><rect x="5" y="11" width="1" height="1" fill="#fde047"/><rect x="6" y="11" width="1" height="1" fill="#f59e0b"/><rect x="7" y="11" width="1" height="1" fill="#fde047"/><rect x="8" y="11" width="1" height="1" fill="#f59e0b"/>
+            <rect x="2" y="12" width="1" height="1" fill="#f59e0b"/><rect x="3" y="12" width="1" height="1" fill="#fde047"/><rect x="4" y="12" width="1" height="1" fill="#f59e0b"/><rect x="6" y="12" width="1" height="1" fill="#f59e0b"/><rect x="7" y="12" width="1" height="1" fill="#fde047"/>
+            <rect x="3" y="13" width="1" height="1" fill="#f59e0b"/><rect x="6" y="13" width="1" height="1" fill="#f59e0b"/>
+            <!-- 8-bit Sparkles -->
+            <rect x="4" y="2" width="1" height="1" fill="#10b981"/><rect x="3" y="3" width="1" height="1" fill="#10b981"/><rect x="4" y="3" width="1" height="1" fill="#ffffff"/><rect x="5" y="3" width="1" height="1" fill="#10b981"/><rect x="4" y="4" width="1" height="1" fill="#10b981"/>
+            <rect x="12" y="7" width="1" height="1" fill="#00e5ff"/><rect x="11" y="8" width="1" height="1" fill="#00e5ff"/><rect x="12" y="8" width="1" height="1" fill="#ffffff"/><rect x="13" y="8" width="1" height="1" fill="#00e5ff"/><rect x="12" y="9" width="1" height="1" fill="#00e5ff"/>
+            <rect x="11" y="12" width="1" height="1" fill="#10b981"/><rect x="10" y="13" width="1" height="1" fill="#10b981"/><rect x="11" y="13" width="1" height="1" fill="#ffffff"/><rect x="12" y="13" width="1" height="1" fill="#10b981"/><rect x="11" y="14" width="1" height="1" fill="#10b981"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">LapiCleaner</div>
+          <div class="brand-sub">v1.0</div>
+        </div>
+      </div>
+
+      <!-- Easy / Pro Mode Switch -->
+      <div class="mode-switcher">
+        <button class="mode-btn active" id="btnModeEasy" onclick="setAppMode('easy')">✨ Fácil</button>
+        <button class="mode-btn" id="btnModePro" onclick="setAppMode('pro')">⚡ Pro</button>
+      </div>
+
+      <!-- Easy Mode Navigation -->
+      <nav class="nav-list nav-easy">
+        <button class="nav-item active" data-tab="easy" style="--accent:#00e5ff">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">✨</span>
+          <span>Limpieza Rápida</span>
+        </button>
+        <button class="nav-item" data-tab="disk" style="--accent:#2dd4bf">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">📊</span>
+          <span>Espacio en Disco</span>
+        </button>
+        <button class="nav-item" data-tab="status" style="--accent:#a855f7">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">💻</span>
+          <span>Mi PC</span>
+        </button>
+      </nav>
+
+      <!-- Pro Mode Navigation -->
+      <nav class="nav-list nav-pro hidden">
+        <div class="nav-group-label">LIMPIEZA</div>
+        <button class="nav-item" data-tab="easy" style="--accent:#00e5ff">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">✨</span>
+          <span>Panel Rápido</span>
+        </button>
+        <button class="nav-item" data-tab="cleaner" style="--accent:#38bdf8">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">🧹</span>
+          <span>Limpieza Profunda</span>
+        </button>
+        <button class="nav-item" data-tab="registry" style="--accent:#a855f7">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">🧩</span>
+          <span>Registro + Backup</span>
+        </button>
+
+        <div class="nav-group-label">SISTEMA</div>
+        <button class="nav-item" data-tab="optimizer" style="--accent:#f59e0b">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">🚀</span>
+          <span>RAM y Procesos</span>
+        </button>
+        <button class="nav-item" data-tab="paging" style="--accent:#818cf8">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">🧠</span>
+          <span>Paginación y Swap</span>
+        </button>
+        <button class="nav-item" data-tab="defrag" style="--accent:#10b981">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">💿</span>
+          <span>Desfrag y TRIM</span>
+        </button>
+        <button class="nav-item" data-tab="startup" style="--accent:#ec4899">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">⚙️</span>
+          <span>Inicio y Servicios</span>
+        </button>
+
+        <div class="nav-group-label">HERRAMIENTAS</div>
+        <button class="nav-item" data-tab="disk" style="--accent:#2dd4bf">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">📊</span>
+          <span>Disco y Duplicados</span>
+        </button>
+        <button class="nav-item" data-tab="uninstaller" style="--accent:#fb7185">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">📦</span>
+          <span>Desinstalador</span>
+        </button>
+        <button class="nav-item" data-tab="privacy" style="--accent:#f43f5e">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">🛡️</span>
+          <span>Privacidad y Trituradora</span>
+        </button>
+        <button class="nav-item" data-tab="status" style="--accent:#c084fc">
+          <span class="nav-dot"></span>
+          <span class="nav-icon">💻</span>
+          <span>Mi PC</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="adminBadge" class="admin-badge standard">
+          <span class="status-dot"></span>
+          <span id="adminBadgeText">Verificando...</span>
+        </div>
+        <button id="btnElevate" class="btn-elevate hidden" onclick="elevateAdmin()">
+          🔑 Modo Administrador
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-info" style="display:flex;align-items:center;gap:10px">
+          <h1 id="pageTitle">Limpieza Rápida</h1>
+          <button class="help-dot" id="btnSectionHelp" title="Explicación técnica de esta sección" onclick="openHelp(currentTab)">?</button>
+        </div>
+        <div class="topbar-metrics">
+          <div class="mini-pill" style="--c:#00e5ff">
+            <span class="mini-label">CPU</span>
+            <strong id="topCpu">--%</strong>
+          </div>
+          <div class="mini-pill" style="--c:#c084fc">
+            <span class="mini-label">RAM</span>
+            <strong id="topRam">--%</strong>
+          </div>
+          <div class="mini-pill" style="--c:#10b981">
+            <span class="mini-label">DISCO C:</span>
+            <strong id="topDisk">--%</strong>
+          </div>
+          <button class="btn-icon" title="Actualizar" onclick="refreshOverview()">↻</button>
+        </div>
+      </header>
+
+      <div class="views-container">
+
+        <!-- ======================================================= -->
+        <!-- VIEW: EASY MODE / QUICK CLEAN                           -->
+        <!-- ======================================================= -->
+        <section id="view-easy" class="view active">
+          <!-- Vibrant Visual Hero + Animation Stage -->
+          <div class="easy-hero" id="easyHero">
+            <div class="hero-stage">
+              <div class="orb-wrap" id="easyOrbWrap">
+                <svg class="score-ring" viewBox="0 0 150 150">
+                  <defs>
+                    <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#34d399"/>
+                      <stop offset="100%" stop-color="#38bdf8"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="75" cy="75" r="62" class="ring-bg"/>
+                  <circle id="healthRingCircle" cx="75" cy="75" r="62" class="ring-fg" stroke="url(#scoreGrad)" stroke-dasharray="389.5" stroke-dashoffset="78"/>
+                </svg>
+                <div class="radar-sweep"></div>
+                <div class="score-center" id="orbCenterIdle">
+                  <div id="healthScoreValue" class="score-num">⚡</div>
+                  <div id="healthScoreLabel" class="score-label">LISTO</div>
+                </div>
+              </div>
+
+              <div class="easy-hero-copy">
+                <h2 id="easyHeadline">Elegí qué querés limpiar</h2>
+                <div id="easySubstat" class="easy-substat">Marcá las tarjetas abajo y tocá Analizar para ver exactamente qué se va a borrar.</div>
+
+                <!-- Animated progress stage (shown during scan/clean) -->
+                <div id="animStage" class="anim-stage hidden">
+                  <div class="anim-broom-track">
+                    <div class="anim-broom" id="animBroom">
+                      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="38" height="38">
+                        <rect x="11" y="2" width="2" height="1" fill="#7c3aed"/>
+                        <rect x="10" y="3" width="1" height="1" fill="#7c3aed"/><rect x="11" y="3" width="1" height="1" fill="#38bdf8"/><rect x="12" y="3" width="1" height="1" fill="#7c3aed"/>
+                        <rect x="9" y="4" width="1" height="1" fill="#7c3aed"/><rect x="10" y="4" width="1" height="1" fill="#38bdf8"/><rect x="11" y="4" width="1" height="1" fill="#7c3aed"/>
+                        <rect x="8" y="5" width="1" height="1" fill="#7c3aed"/><rect x="9" y="5" width="1" height="1" fill="#38bdf8"/><rect x="10" y="5" width="1" height="1" fill="#7c3aed"/>
+                        <rect x="7" y="6" width="3" height="2" fill="#ec4899"/>
+                        <rect x="4" y="8" width="5" height="2" fill="#f59e0b"/>
+                        <rect x="3" y="10" width="6" height="2" fill="#fde047"/>
+                        <rect x="2" y="12" width="5" height="2" fill="#f59e0b"/>
+                      </svg>
+                    </div>
+                    <div id="sparkleLayer" class="sparkle-layer"></div>
+                  </div>
+                  <div class="anim-bar-track"><div id="animBarFill" class="anim-bar-fill"></div></div>
+                  <div id="animStatusText" class="anim-status-text">Analizando...</div>
+                </div>
+
+                <div class="hero-actions">
+                  <button class="btn btn-cyan btn-lg" id="btnEasyScan" onclick="runEasyScan()">🔍 Analizar</button>
+                  <button class="btn btn-rainbow btn-lg" id="btnEasyClean" onclick="runEasyClean()">✨ Limpiar Ahora</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Colorful Selectable Cards (Check what you want to clean!) -->
+          <div class="section-bar">
+            <h3 class="section-title">¿Qué incluimos en la limpieza?</h3>
+            <div class="action-btns">
+              <button class="btn-sm" onclick="easyPreset('recommended')">Recomendado</button>
+              <button class="btn-sm" onclick="easyPreset('all')">Marcar todo</button>
+              <button class="btn-sm" onclick="easyPreset('none')">Limpiar checks</button>
+            </div>
+          </div>
+
+          <div class="easy-cards-grid" id="easyCardsGrid">
+            <label class="easy-card checked" style="--c:#00e5ff" data-key="windows_junk">
+              <div class="ec-top">
+                <span class="ec-icon">🗑️</span>
+                <div class="ec-controls">
+                  <button type="button" class="help-dot sm" title="¿Qué hace técnicamente?" onclick="openCardHelp(event, 'card_windows_junk')">?</button>
+                  <input type="checkbox" id="opt_windows_junk" checked onchange="syncEasyCard(this)"/>
+                </div>
+              </div>
+              <div class="ec-title">Basura de Windows</div>
+              <div class="ec-tag">Temporales • Logs • Caché</div>
+              <div class="ec-found" id="found_windows_junk">Sin analizar</div>
+            </label>
+
+            <label class="easy-card checked" style="--c:#10b981" data-key="recycle_bin">
+              <div class="ec-top">
+                <span class="ec-icon">♻️</span>
+                <div class="ec-controls">
+                  <button type="button" class="help-dot sm" title="¿Qué hace técnicamente?" onclick="openCardHelp(event, 'card_recycle_bin')">?</button>
+                  <input type="checkbox" id="opt_recycle_bin" checked onchange="syncEasyCard(this)"/>
+                </div>
+              </div>
+              <div class="ec-title">Papelera</div>
+              <div class="ec-tag">Vacía archivos eliminados</div>
+              <div class="ec-found" id="found_recycle_bin">Sin analizar</div>
+            </label>
+
+            <label class="easy-card checked" style="--c:#38bdf8" data-key="browser_cache">
+              <div class="ec-top">
+                <span class="ec-icon">🌐</span>
+                <div class="ec-controls">
+                  <button type="button" class="help-dot sm" title="¿Qué hace técnicamente?" onclick="openCardHelp(event, 'card_browser_cache')">?</button>
+                  <input type="checkbox" id="opt_browser_cache" checked onchange="syncEasyCard(this)"/>
+                </div>
+              </div>
+              <div class="ec-title">Caché Navegadores</div>
+              <div class="ec-tag">No borra contraseñas</div>
+              <div class="ec-found" id="found_browser_cache">Sin analizar</div>
+            </label>
+
+            <label class="easy-card checked" style="--c:#a855f7" data-key="apps_gaming">
+              <div class="ec-top">
+                <span class="ec-icon">🎮</span>
+                <div class="ec-controls">
+                  <button type="button" class="help-dot sm" title="¿Qué hace técnicamente?" onclick="openCardHelp(event, 'card_apps_gaming')">?</button>
+                  <input type="checkbox" id="opt_apps_gaming" checked onchange="syncEasyCard(this)"/>
+                </div>
+              </div>
+              <div class="ec-title">Apps y Juegos</div>
+              <div class="ec-tag">Discord • Steam • GPU</div>
+              <div class="ec-found" id="found_apps_gaming">Sin analizar</div>
+            </label>
+
+            <label class="easy-card" style="--c:#f59e0b" data-key="browser_privacy">
+              <div class="ec-top">
+                <span class="ec-icon">🍪</span>
+                <div class="ec-controls">
+                  <button type="button" class="help-dot sm" title="¿Qué hace técnicamente?" onclick="openCardHelp(event, 'card_browser_privacy')">?</button>
+                  <input type="checkbox" id="opt_browser_privacy" onchange="syncEasyCard(this)"/>
+                </div>
+              </div>
+              <div class="ec-title">Cookies e Historial</div>
+              <div class="ec-tag warn-text">Cierra sesiones web</div>
+              <div class="ec-found" id="found_browser_privacy">Opcional</div>
+            </label>
+
+            <label class="easy-card checked" style="--c:#ec4899" data-key="registry">
+              <div class="ec-top">
+                <span class="ec-icon">🧩</span>
+                <div class="ec-controls">
+                  <button type="button" class="help-dot sm" title="¿Qué hace técnicamente?" onclick="openCardHelp(event, 'card_registry')">?</button>
+                  <input type="checkbox" id="opt_registry" checked onchange="syncEasyCard(this)"/>
+                </div>
+              </div>
+              <div class="ec-title">Registro</div>
+              <div class="ec-tag">Con backup .reg</div>
+              <div class="ec-found" id="found_registry">Sin analizar</div>
+            </label>
+
+            <label class="easy-card checked" style="--c:#fb7185" data-key="ram_optimize">
+              <div class="ec-top">
+                <span class="ec-icon">⚡</span>
+                <div class="ec-controls">
+                  <button type="button" class="help-dot sm" title="¿Qué hace técnicamente?" onclick="openCardHelp(event, 'card_ram_optimize')">?</button>
+                  <input type="checkbox" id="opt_ram_optimize" checked onchange="syncEasyCard(this)"/>
+                </div>
+              </div>
+              <div class="ec-title">Liberar RAM</div>
+              <div class="ec-tag">No cierra tus apps</div>
+              <div class="ec-found" id="found_ram_optimize">Listo</div>
+            </label>
+          </div>
+
+          <!-- Transparent "What will be deleted" preview panel -->
+          <div id="easyPreviewCard" class="card preview-panel hidden">
+            <div class="card-header">
+              <h3>🔎 Qué se va a borrar exactamente</h3>
+              <span id="easyPreviewTotal" class="big-highlight">0 MB</span>
+            </div>
+            <div id="easyPreviewGroups" class="preview-groups"></div>
+          </div>
+
+          <!-- Clean Result Celebration Card -->
+          <div id="easyDoneCard" class="card done-card hidden">
+            <div class="card-header">
+              <h3>🎉 ¡Limpieza completada!</h3>
+              <strong id="easyDoneTotal" class="big-highlight" style="color:#34d399"></strong>
+            </div>
+            <div id="easyDoneLines" class="done-chips"></div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW: STATUS / MY PC                                    -->
+        <!-- ======================================================= -->
+        <section id="view-status" class="view">
+          <div class="grid-3">
+            <div class="color-tile" style="--c:#00e5ff">
+              <span class="ct-icon">🧠</span>
+              <span class="ct-label">RAM en uso</span>
+              <strong id="stRam">--</strong>
+              <button class="btn-sm ok" style="margin-top:8px" onclick="quickOptimizeRam()">⚡ Liberar RAM</button>
+            </div>
+            <div class="color-tile" style="--c:#a855f7">
+              <span class="ct-icon">⚙️</span>
+              <span class="ct-label">Procesador</span>
+              <strong id="stCpu">--</strong>
+              <small id="stCpuBrand" class="muted">--</small>
+            </div>
+            <div class="color-tile" style="--c:#10b981">
+              <span class="ct-icon">⏱️</span>
+              <span class="ct-label">Encendido</span>
+              <strong id="stUptime">--</strong>
+              <small id="stOs" class="muted">--</small>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>💾 Unidades</h3>
+              <span id="sysHostname" class="tag cyan">--</span>
+            </div>
+            <div id="dashboardDrives" class="drives-list"></div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW: PRO DEEP CLEANER (with checkboxes & exact preview)-->
+        <!-- ======================================================= -->
+        <section id="view-cleaner" class="view">
+          <div class="action-bar">
+            <div class="pill-tabs" id="cleanerCatTabs">
+              <button class="pill-tab active" data-cat="all">Todas</button>
+              <button class="pill-tab" data-cat="windows">Windows</button>
+              <button class="pill-tab" data-cat="browsers">Navegadores</button>
+              <button class="pill-tab" data-cat="apps">Apps y Juegos</button>
+              <button class="pill-tab" data-cat="dev">Desarrollo</button>
+            </div>
+            <div class="action-btns">
+              <button class="btn btn-ghost" onclick="selectCleanerPreset('safe')">Seguro</button>
+              <button class="btn btn-ghost" onclick="selectCleanerPreset('none')">Ninguno</button>
+              <button class="btn btn-cyan" id="btnCleanerScan" onclick="runCleanerScan()">🔍 Analizar</button>
+              <button class="btn btn-rainbow" id="btnCleanerClean" onclick="runCleanerClean()">🧹 Limpiar Marcados</button>
+            </div>
+          </div>
+
+          <div id="cleanerSummaryBar" class="summary-banner hidden">
+            <div>
+              <strong id="cleanerSummaryTitle">Listo</strong>
+              <span id="cleanerSummarySub"></span>
+            </div>
+            <div id="cleanerSummarySize" class="big-highlight">0 MB</div>
+          </div>
+
+          <div id="cleanerRulesGrid" class="rules-grid"></div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW: REGISTRY CLEANER                                  -->
+        <!-- ======================================================= -->
+        <section id="view-registry" class="view">
+          <div class="action-bar">
+            <div class="chip-group" id="regCatChips">
+              <label class="chip"><input type="checkbox" value="MissingSharedDlls" checked/> DLLs</label>
+              <label class="chip"><input type="checkbox" value="ApplicationPaths" checked/> Rutas Apps</label>
+              <label class="chip"><input type="checkbox" value="MUICache" checked/> Caché MUI</label>
+              <label class="chip"><input type="checkbox" value="RunAtStartup" checked/> Inicio Roto</label>
+              <label class="chip"><input type="checkbox" value="Fonts" checked/> Fuentes</label>
+              <label class="chip"><input type="checkbox" value="FirewallRules" checked/> Firewall</label>
+              <label class="chip"><input type="checkbox" value="ObsoleteSoftware" checked/> Obsoletos</label>
+              <label class="chip"><input type="checkbox" value="SoundEvents" checked/> Sonidos</label>
+            </div>
+            <div class="action-btns">
+              <button class="btn btn-violet" id="btnRegScan" onclick="runRegistryScan()">🔍 Buscar</button>
+              <button class="btn btn-emerald" id="btnRegFix" onclick="runRegistryFix()">🛡️ Reparar (+ Backup)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Claves detectadas (<span id="regCount">0</span>)</h3>
+              <label class="check-inline"><input type="checkbox" id="regSelectAll" checked onchange="toggleAllReg(this.checked)"/> Todas</label>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th width="36"></th><th>Tipo</th><th>Clave</th><th>Motivo</th></tr>
+                </thead>
+                <tbody id="regTableBody">
+                  <tr><td colspan="4" class="empty-cell">Tocá "Buscar" para analizar el registro.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>🗄️ Backups .reg</h3>
+              <button class="btn-sm" onclick="loadRegistryBackups()">↻</button>
+            </div>
+            <div id="regBackupsList" class="simple-list"></div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW: OPTIMIZER & RAM                                   -->
+        <!-- ======================================================= -->
+        <section id="view-optimizer" class="view">
+          <div class="grid-3">
+            <div class="card accent-card" style="--c:#f59e0b">
+              <div class="card-header"><h3>⚡ RAM</h3><button class="help-dot sm" onclick="openHelp('card_ram_optimize')">?</button></div>
+              <div class="big-stat" id="ramOptResult">Listo</div>
+              <button class="btn btn-amber full" onclick="quickOptimizeRam()">🚀 Liberar RAM</button>
+            </div>
+
+            <div class="card accent-card" style="--c:#00e5ff">
+              <div class="card-header"><h3>🔋 Energía</h3><button class="help-dot sm" onclick="openHelp('power_plans')">?</button></div>
+              <div id="powerPlansList" class="power-list"></div>
+              <button class="btn btn-ghost full" style="margin-top:8px" onclick="setPowerPlan('ultimate_create')">✨ Máximo Rendimiento</button>
+            </div>
+
+            <div class="card accent-card" style="--c:#10b981">
+              <div class="card-header"><h3>🛠️ Utilidades</h3><button class="help-dot sm" onclick="openHelp('sys_utils')">?</button></div>
+              <div class="util-btn-grid">
+                <button class="btn-sm" onclick="runSysUtil('flush_dns')">🌐 Flush DNS</button>
+                <button class="btn-sm" onclick="runSysUtil('winsock_reset')">🔌 Winsock</button>
+                <button class="btn-sm" onclick="runSysUtil('dism_check')">🩺 DISM</button>
+                <button class="btn-sm" onclick="runSysUtil('dism_component_cleanup')">🧽 WinSxS</button>
+                <button class="btn-sm" onclick="runSysUtil('winget_list')">⬆️ Updates</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="sysUtilConsoleCard" class="card hidden">
+            <div class="card-header">
+              <h3>📟 Salida</h3>
+              <button class="btn-sm" onclick="document.getElementById('sysUtilConsoleCard').classList.add('hidden')">Cerrar</button>
+            </div>
+            <pre id="sysUtilConsole" class="console-box"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>🔥 Procesos por RAM</h3>
+              <button class="btn-sm" onclick="loadProcesses()">↻ Actualizar</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Proceso</th><th>PID</th><th>RAM</th><th>CPU</th><th style="text-align:right">Acción</th></tr>
+                </thead>
+                <tbody id="procTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW: PAGING & HIBERNATION                              -->
+        <!-- ======================================================= -->
+        <section id="view-paging" class="view">
+          <div class="grid-3">
+            <div class="color-tile" style="--c:#818cf8">
+              <span class="ct-label">RAM Física</span>
+              <strong id="pgRam">--</strong>
+              <small id="pgRec" class="muted">--</small>
+            </div>
+            <div class="color-tile" style="--c:#00e5ff">
+              <span class="ct-label">Pagefile</span>
+              <strong id="pgAllocated">--</strong>
+              <small id="pgUsage" class="muted">--</small>
+            </div>
+            <div class="color-tile" style="--c:#f43f5e">
+              <span class="ct-label">Hibernación</span>
+              <strong id="pgHiberSize">--</strong>
+              <small id="pgSwapSize" class="muted">--</small>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>🧠 Memoria Virtual (pagefile.sys)</h3>
+                <span id="pgModeBadge" class="tag violet">--</span>
+              </div>
+              <div class="form-stack">
+                <label class="toggle-row">
+                  <span>Automático (Windows)</span>
+                  <input type="checkbox" id="pgAutoCheck" onchange="togglePagingInputs()"/>
+                </label>
+                <div class="form-row-3" id="pgManualFields">
+                  <div class="field"><label>Unidad</label><input type="text" id="pgDrive" value="C" maxlength="1"/></div>
+                  <div class="field"><label>Mín (MB)</label><input type="number" id="pgInitMb" min="256" step="512" value="4096"/></div>
+                  <div class="field"><label>Máx (MB)</label><input type="number" id="pgMaxMb" min="512" step="512" value="16384"/></div>
+                </div>
+                <div class="action-btns">
+                  <button class="btn btn-ghost" onclick="applyRecommendedPaging()">✨ Recomendado</button>
+                  <button class="btn btn-indigo" onclick="savePagingConfig()">💾 Guardar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>⚡ Memoria y Espacio</h3></div>
+              <div class="tweak-list">
+                <div class="tweak-row">
+                  <div><strong>Hibernación (hiberfil.sys)</strong><p>Desactivar libera varios GB en C:\.</p></div>
+                  <label class="switch"><input type="checkbox" id="pgHiberToggle" onchange="toggleHibernation(this.checked)"/><span class="slider"></span></label>
+                </div>
+                <div class="tweak-row">
+                  <div><strong>Compresión de Memoria</strong><p>Comprime páginas en RAM.</p></div>
+                  <label class="switch"><input type="checkbox" id="pgMemCompToggle" onchange="toggleMemCompression(this.checked)"/><span class="slider"></span></label>
+                </div>
+                <div class="tweak-row">
+                  <div><strong>Limpiar Pagefile al apagar</strong><p>Borra datos de memoria al apagar.</p></div>
+                  <label class="switch"><input type="checkbox" id="pgClearToggle" onchange="toggleClearPagefile(this.checked)"/><span class="slider"></span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW: DEFRAG & TRIM                                     -->
+        <!-- ======================================================= -->
+        <section id="view-defrag" class="view">
+          <div id="defragDrivesGrid" class="defrag-grid"></div>
+          <div class="card">
+            <div class="card-header">
+              <h3>📟 Estado de Optimización</h3>
+              <button class="btn-sm" onclick="loadDefragDrives()">↻ Refrescar</button>
+            </div>
+            <pre id="defragConsole" class="console-box">Elegí una unidad arriba para Analizar, aplicar Re-TRIM (SSD) o Desfragmentar (HDD).</pre>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW: STARTUP & SERVICES                                -->
+        <!-- ======================================================= -->
+        <section id="view-startup" class="view">
+          <div class="action-bar">
+            <div class="pill-tabs">
+              <button class="pill-tab active" id="tabBtnStartup" onclick="switchStartupSub('startup')">Inicio</button>
+              <button class="pill-tab" id="tabBtnServices" onclick="switchStartupSub('services')">Servicios</button>
+            </div>
+            <input type="text" id="startupSearch" class="search-input" placeholder="Buscar..." oninput="filterStartupOrServices()"/>
+          </div>
+
+          <div id="subStartup" class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Programa</th><th>Origen</th><th>Impacto</th><th>Estado</th><th style="text-align:right">Acción</th></tr></thead>
+                <tbody id="startupTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="subServices" class="card hidden">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Servicio</th><th>Estado</th><th>Inicio</th><th style="text-align:right">Control</th></tr></thead>
+                <tbody id="servicesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW: DISK ANALYZER & DUPLICATES                        -->
+        <!-- ======================================================= -->
+        <section id="view-disk" class="view">
+          <div class="action-bar">
+            <div class="path-picker">
+              <input type="text" id="diskPathInput" class="search-input wide" value="C:\Users" placeholder="Carpeta a analizar"/>
+              <button class="btn btn-ghost" onclick="pickFolderFor('disk')">📁 Elegir</button>
+            </div>
+            <div class="action-btns">
+              <button class="btn btn-teal" id="btnDiskAnalyze" onclick="runDiskAnalyze()">📊 Analizar Espacio</button>
+              <button class="btn btn-violet" id="btnDupScan" onclick="runDuplicateScan()">👯 Duplicados</button>
+            </div>
+          </div>
+
+          <div id="diskResultsArea" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <h3>Por tipo de archivo</h3>
+                <strong id="diskTotalSummary" class="big-highlight"></strong>
+              </div>
+              <div id="diskStackedBar" class="stacked-bar"></div>
+              <div id="diskCatLegend" class="cat-legend"></div>
+            </div>
+            <div class="grid-2">
+              <div class="card"><div class="card-header"><h3>📂 Carpetas más pesadas</h3></div><div id="diskTopFolders" class="bar-list"></div></div>
+              <div class="card"><div class="card-header"><h3>🐘 Archivos más grandes</h3></div><div id="diskTopFiles" class="bar-list"></div></div>
+            </div>
+          </div>
+
+          <div id="dupResultsArea" class="card hidden">
+            <div class="card-header">
+              <h3>👯 Archivos Duplicados</h3>
+              <strong id="dupSummary" class="big-highlight"></strong>
+            </div>
+            <div id="dupGroupsList" class="dup-list"></div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW: SOFTWARE UNINSTALLER                              -->
+        <!-- ======================================================= -->
+        <section id="view-uninstaller" class="view">
+          <div class="action-bar">
+            <div class="pill-tabs" id="softFilterTabs">
+              <button class="pill-tab active" data-sf="all" onclick="setSoftFilter('all', this)">Todos</button>
+              <button class="pill-tab" data-sf="win32" onclick="setSoftFilter('win32', this)">Programas</button>
+              <button class="pill-tab" data-sf="appx" onclick="setSoftFilter('appx', this)">Apps Store</button>
+            </div>
+            <div class="action-btns">
+              <input type="text" id="softSearch" class="search-input" placeholder="Buscar..." oninput="renderSoftwareTable()"/>
+              <button class="btn btn-ghost" onclick="loadSoftwareList()">↻</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Programa</th><th>Editor</th><th>Versión</th><th>Tamaño</th><th style="text-align:right">Acción</th></tr></thead>
+                <tbody id="softTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW: PRIVACY & SHREDDER                                -->
+        <!-- ======================================================= -->
+        <section id="view-privacy" class="view">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>🛡️ Ajustes de Privacidad y Windows</h3></div>
+              <div id="privacyTweaksList" class="tweak-list"></div>
+            </div>
+            <div class="stack-col">
+              <div class="card accent-card" style="--c:#f43f5e">
+                <div class="card-header"><h3>🔥 Trituradora de Archivos</h3><button class="help-dot sm" onclick="openHelp('shredder')">?</button></div>
+                <div class="action-btns" style="margin:10px 0">
+                  <button class="btn btn-ghost" onclick="pickFilesForShred()">📄 Elegir Archivos</button>
+                  <select id="shredPasses" class="select-input">
+                    <option value="1">1 Pasada</option>
+                    <option value="3" selected>3 Pasadas (DoD)</option>
+                    <option value="7">7 Pasadas</option>
+                  </select>
+                </div>
+                <div id="shredSelectedList" class="simple-list muted">Sin archivos elegidos.</div>
+                <button class="btn btn-rose full" style="margin-top:12px" onclick="runShredFiles()">🔥 Destruir Permanentemente</button>
+              </div>
+
+              <div class="card accent-card" style="--c:#a855f7">
+                <div class="card-header"><h3>🧽 Limpiar Espacio Libre</h3><button class="help-dot sm" onclick="openHelp('wipe_free')">?</button></div>
+                <div class="form-row-2" style="margin:10px 0">
+                  <div class="field"><label>Unidad</label><input type="text" id="wipeDrive" value="C" maxlength="1"/></div>
+                  <div class="field"><label>Límite (MB)</label><input type="number" id="wipeMaxMb" value="1024" min="64" max="16384" step="256"/></div>
+                </div>
+                <button class="btn btn-violet full" onclick="runWipeFreeSpace()">🧹 Limpiar Espacio Libre</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal for viewing exact files to delete (Pro Deep Clean) -->
+  <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 id="detailModalTitle">Archivos a borrar</h3>
+        <button class="btn-sm" onclick="closeDetailModal()">✕</button>
+      </div>
+      <div id="detailModalSub" class="muted" style="margin-bottom:10px"></div>
+      <div id="detailModalList" class="modal-file-list"></div>
+    </div>
+  </div>
+
+  <!-- Technical Help Modal (?) -->
+  <div id="helpModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeHelpModal()">
+    <div class="modal-box help-modal-box">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="help-badge">?</span>
+          <h3 id="helpModalTitle">Detalle técnico</h3>
+        </div>
+        <button class="btn-sm" onclick="closeHelpModal()">✕</button>
+      </div>
+      <div class="help-sections">
+        <div class="help-block">
+          <div class="help-label">⚙️ Qué hace técnicamente</div>
+          <p id="helpModalTech"></p>
+        </div>
+        <div class="help-block">
+          <div class="help-label">📂 Qué toca exactamente</div>
+          <p id="helpModalTargets" class="mono"></p>
+        </div>
+        <div class="help-block safe">
+          <div class="help-label">🛡️ Seguridad y qué NO toca</div>
+          <p id="helpModalSafe"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,658 @@
+use serde::Serialize;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CleanerRuleMeta {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub category: String, // "windows", "browsers", "apps", "dev"
+    pub default_enabled: bool,
+    pub warning: Option<String>,
+    pub active_processes: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct FileTarget {
+    pub base_dir: String,
+    pub patterns: Vec<String>,
+    pub recursive: bool,
+    pub older_than_days: Option<u64>,
+    pub exclude_names: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub enum SpecialAction {
+    EmptyRecycleBin,
+    FlushDnsCache,
+    ClearClipboard,
+    CleanRecentDocs,
+    CleanExplorerMru,
+    CompactBrowserSqlite(Vec<String>),
+    CleanWindowsEventLogs,
+}
+
+#[derive(Debug, Clone)]
+pub struct CleanerRule {
+    pub meta: CleanerRuleMeta,
+    pub file_targets: Vec<FileTarget>,
+    pub special_action: Option<SpecialAction>,
+}
+
+fn ft(base_dir: &str, patterns: &[&str], recursive: bool) -> FileTarget {
+    FileTarget {
+        base_dir: base_dir.to_string(),
+        patterns: patterns.iter().map(|s| s.to_string()).collect(),
+        recursive,
+        older_than_days: None,
+        exclude_names: vec![],
+    }
+}
+
+fn chromium_cache_targets(user_data: &str) -> Vec<FileTarget> {
+    let profile_subdirs = [
+        "Cache",
+        "Code Cache",
+        "GPUCache",
+        "Media Cache",
+        "GrShaderCache",
+        "ShaderCache",
+        "GraphiteDawnCache",
+        "DawnWebGPUCache",
+        "DawnGraphiteCache",
+        "Service Worker\\CacheStorage",
+        "Service Worker\\ScriptCache",
+        "component_crx_cache",
+    ];
+    let mut targets = Vec::new();
+    for prof in ["Default", "Profile 1", "Profile 2", "Profile 3"] {
+        for sub in profile_subdirs {
+            targets.push(ft(&format!("{}\\{}\\{}", user_data, prof, sub), &["*"], true));
+        }
+    }
+    for root_sub in ["GrShaderCache", "ShaderCache", "GraphiteDawnCache", "Crashpad\\reports"] {
+        targets.push(ft(&format!("{}\\{}", user_data, root_sub), &["*"], true));
+    }
+    targets
+}
+
+fn chromium_history_targets(user_data: &str) -> Vec<FileTarget> {
+    let mut targets = Vec::new();
+    for prof in ["Default", "Profile 1", "Profile 2", "Profile 3"] {
+        targets.push(ft(
+            &format!("{}\\{}", user_data, prof),
+            &[
+                "History",
+                "History-journal",
+                "Archived History",
+                "Visited Links",
+                "Top Sites",
+                "Top Sites-journal",
+                "Network Action Predictor",
+                "History Provider Cache",
+                "Shortcuts",
+                "Shortcuts-journal",
+            ],
+            false,
+        ));
+    }
+    targets
+}
+
+fn chromium_cookies_targets(user_data: &str) -> Vec<FileTarget> {
+    let mut targets = Vec::new();
+    for prof in ["Default", "Profile 1", "Profile 2", "Profile 3"] {
+        targets.push(ft(
+            &format!("{}\\{}\\Network", user_data, prof),
+            &["Cookies", "Cookies-journal", "Trust Tokens", "Reporting and NEL"],
+            false,
+        ));
+        targets.push(ft(
+            &format!("{}\\{}", user_data, prof),
+            &["Cookies", "Cookies-journal", "QuotaManager", "QuotaManager-journal"],
+            false,
+        ));
+    }
+    targets
+}
+
+fn chromium_sqlite_dirs(user_data: &str) -> Vec<String> {
+    ["Default", "Profile 1", "Profile 2"]
+        .iter()
+        .map(|p| format!("{}\\{}", user_data, p))
+        .collect()
+}
+
+pub fn build_all_rules() -> Vec<CleanerRule> {
+    let mut rules = Vec::new();
+
+    // =========================================================================
+    // 1. SISTEMA WINDOWS (Derived from CCleaner 7 ccleaner.ini + enhancements)
+    // =========================================================================
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.temp".into(),
+            name: "Archivos Temporales de Windows".into(),
+            description: "Limpia %TEMP%, %TMP%, C:\\Windows\\Temp y archivos .tmp/.old huérfanos.".into(),
+            category: "windows".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%TEMP%", &["*"], true),
+            ft("%WINDIR%\\Temp", &["*"], true),
+            ft("%WINDIR%", &["*.tmp", "*.old"], false),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.recycle_bin".into(),
+            name: "Papelera de Reciclaje".into(),
+            description: "Vacía de forma nativa la Papelera de Reciclaje de todas las unidades.".into(),
+            category: "windows".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![],
+        special_action: Some(SpecialAction::EmptyRecycleBin),
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.memory_dumps".into(),
+            name: "Volcados de Memoria y CrashDumps".into(),
+            description: "Elimina volcados de pantalla azul (BSOD), Minidump, LiveKernelReports y CrashDumps.".into(),
+            category: "windows".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%WINDIR%", &["memory.dmp"], false),
+            ft("%WINDIR%\\MiniDump", &["*.dmp"], false),
+            ft("%WINDIR%\\LiveKernelReports", &["*.dmp"], true),
+            ft("%LOCALAPPDATA%\\CrashDumps", &["*.dmp"], false),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.thumbnails".into(),
+            name: "Caché de Miniaturas e Iconos".into(),
+            description: "Limpia thumbcache_*.db e iconcache_*.db del Explorador de Windows.".into(),
+            category: "windows".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer", &["thumbcache_*.db", "iconcache_*.db", "*.tmp"], false),
+            ft("%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\ThumbCacheToDelete", &["*.db", "*.tmp"], false),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.logs".into(),
+            name: "Archivos de Registro (Logs) de Windows".into(),
+            description: "Elimina logs acumulados de CBS, Panther, SoftwareDistribution, Debug y .NET (preserva PFRO.log).".into(),
+            category: "windows".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            FileTarget {
+                base_dir: "%WINDIR%".into(),
+                patterns: vec!["*.log".into(), "*.bak".into()],
+                recursive: false,
+                older_than_days: None,
+                exclude_names: vec!["pfro.log".into()],
+            },
+            ft("%WINDIR%\\Logs", &["*.log", "*.cab"], true),
+            ft("%WINDIR%\\Debug", &["*.log", "*.bak"], true),
+            ft("%WINDIR%\\Panther", &["setupact.log", "setuperr.log"], true),
+            ft("%WINDIR%\\SoftwareDistribution\\DataStore\\Logs", &["*.log"], false),
+            ft("%WINDIR%\\inf", &["setupapi.app.log", "setupapi.dev.log"], false),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.wer".into(),
+            name: "Informes de Errores de Windows (WER)".into(),
+            description: "Elimina archivos archivados y colas de Windows Error Reporting.".into(),
+            category: "windows".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportArchive", &["*"], true),
+            ft("%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportQueue", &["*"], true),
+            ft("%PROGRAMDATA%\\Microsoft\\Windows\\WER\\Temp", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportQueue", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\Temp", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.d3d_shader".into(),
+            name: "Caché de Shaders DirectX (D3DSCache)".into(),
+            description: "Limpia shaders compilados antiguos de DirectX para liberar espacio y evitar stuttering.".into(),
+            category: "windows".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\D3DSCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\DirectX Shader Cache", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.delivery_opt".into(),
+            name: "Caché de Windows Update / Delivery Optimization".into(),
+            description: "Limpia descargas residuales de actualizaciones de Windows y caché P2P.".into(),
+            category: "windows".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%WINDIR%\\SoftwareDistribution\\Download", &["*"], true),
+            ft("%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.prefetch".into(),
+            name: "Prefetch Antiguo (>14 días)".into(),
+            description: "Elimina archivos .pf de Prefetch que no se usan hace más de 14 días (mantiene los recientes).".into(),
+            category: "windows".into(),
+            default_enabled: false,
+            warning: Some("Requiere Administrador. Los primeros arranques de apps viejas pueden tardar 1 segundo más.".into()),
+            active_processes: vec![],
+        },
+        file_targets: vec![FileTarget {
+            base_dir: "%WINDIR%\\Prefetch".into(),
+            patterns: vec!["*.pf".into()],
+            recursive: false,
+            older_than_days: Some(14),
+            exclude_names: vec![],
+        }],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.etl".into(),
+            name: "Event Trace Logs (.etl)".into(),
+            description: "Elimina archivos de trazado diagnóstico .etl en Logs, Debug y Explorer.".into(),
+            category: "windows".into(),
+            default_enabled: false,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%WINDIR%\\Logs", &["*.etl"], true),
+            ft("%WINDIR%\\Debug", &["*.etl"], false),
+            ft("%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer", &["*.etl"], false),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.dns".into(),
+            name: "Caché DNS".into(),
+            description: "Vacía la tabla de resolución DNS de Windows (ipconfig /flushdns).".into(),
+            category: "windows".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![],
+        special_action: Some(SpecialAction::FlushDnsCache),
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.recent_jumplists".into(),
+            name: "Documentos Recientes y Jump Lists".into(),
+            description: "Borra accesos directos recientes y listas de tareas rápidas de la barra de tareas.".into(),
+            category: "windows".into(),
+            default_enabled: false,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%APPDATA%\\Microsoft\\Windows\\Recent", &["*.lnk"], false),
+            ft("%APPDATA%\\Microsoft\\Windows\\Recent\\AutomaticDestinations", &["*"], false),
+            ft("%APPDATA%\\Microsoft\\Windows\\Recent\\CustomDestinations", &["*"], false),
+        ],
+        special_action: Some(SpecialAction::CleanRecentDocs),
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.explorer_mru".into(),
+            name: "Historial de Búsqueda y Ejecutar (MRU)".into(),
+            description: "Limpia RunMRU, TypedPaths, WordWheelQuery y RecentDocs del registro.".into(),
+            category: "windows".into(),
+            default_enabled: false,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![],
+        special_action: Some(SpecialAction::CleanExplorerMru),
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.clipboard".into(),
+            name: "Portapapeles".into(),
+            description: "Borra el contenido actual guardado en la memoria del portapapeles.".into(),
+            category: "windows".into(),
+            default_enabled: false,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![],
+        special_action: Some(SpecialAction::ClearClipboard),
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.event_logs".into(),
+            name: "Registros de Eventos de Windows (Event Viewer)".into(),
+            description: "Limpia logs de Application, System y Setup en el Visor de Eventos.".into(),
+            category: "windows".into(),
+            default_enabled: false,
+            warning: Some("Requiere Administrador. Borra historial de eventos del sistema.".into()),
+            active_processes: vec![],
+        },
+        file_targets: vec![],
+        special_action: Some(SpecialAction::CleanWindowsEventLogs),
+    });
+
+    // =========================================================================
+    // 2. NAVEGADORES (Chrome, Edge, Firefox, Brave, Opera/GX, Vivaldi)
+    // =========================================================================
+    let chromium_browsers = [
+        ("chrome", "Google Chrome", "%LOCALAPPDATA%\\Google\\Chrome\\User Data", "chrome.exe"),
+        ("edge", "Microsoft Edge", "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data", "msedge.exe"),
+        ("brave", "Brave Browser", "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data", "brave.exe"),
+        ("vivaldi", "Vivaldi", "%LOCALAPPDATA%\\Vivaldi\\User Data", "vivaldi.exe"),
+        ("opera", "Opera", "%APPDATA%\\Opera Software\\Opera Stable", "opera.exe"),
+        ("operagx", "Opera GX", "%APPDATA%\\Opera Software\\Opera GX Stable", "opera.exe"),
+    ];
+
+    for (slug, display, path, proc_name) in chromium_browsers {
+        rules.push(CleanerRule {
+            meta: CleanerRuleMeta {
+                id: format!("browser.{}.cache", slug),
+                name: format!("{} - Caché de Internet y GPU", display),
+                description: format!("Caché web, Code Cache, GPUCache, Media Cache y ShaderCache de {}.", display),
+                category: "browsers".into(),
+                default_enabled: true,
+                warning: None,
+                active_processes: vec![proc_name.into()],
+            },
+            file_targets: chromium_cache_targets(path),
+            special_action: None,
+        });
+
+        rules.push(CleanerRule {
+            meta: CleanerRuleMeta {
+                id: format!("browser.{}.history", slug),
+                name: format!("{} - Historial de Navegación", display),
+                description: format!("Historial web, sitios más visitados y enlaces visitados de {}.", display),
+                category: "browsers".into(),
+                default_enabled: false,
+                warning: None,
+                active_processes: vec![proc_name.into()],
+            },
+            file_targets: chromium_history_targets(path),
+            special_action: None,
+        });
+
+        rules.push(CleanerRule {
+            meta: CleanerRuleMeta {
+                id: format!("browser.{}.cookies", slug),
+                name: format!("{} - Cookies y Trackers", display),
+                description: format!("Borra cookies y bases de tracking de {}. Cerrará sesiones web.", display),
+                category: "browsers".into(),
+                default_enabled: false,
+                warning: Some("Deberás volver a iniciar sesión en tus sitios web.".into()),
+                active_processes: vec![proc_name.into()],
+            },
+            file_targets: chromium_cookies_targets(path),
+            special_action: None,
+        });
+
+        rules.push(CleanerRule {
+            meta: CleanerRuleMeta {
+                id: format!("browser.{}.vacuum", slug),
+                name: format!("{} - Compactar Bases SQLite (VACUUM)", display),
+                description: format!("Desfragmenta y compacta las bases de datos SQLite de {} sin perder datos.", display),
+                category: "browsers".into(),
+                default_enabled: true,
+                warning: None,
+                active_processes: vec![proc_name.into()],
+            },
+            file_targets: vec![],
+            special_action: Some(SpecialAction::CompactBrowserSqlite(chromium_sqlite_dirs(path))),
+        });
+    }
+
+    // Firefox
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "browser.firefox.cache".into(),
+            name: "Mozilla Firefox - Caché de Internet".into(),
+            description: "Limpia cache2, startupCache, jumpListCache y crash reports de Firefox.".into(),
+            category: "browsers".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["firefox.exe".into()],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles", &["*cache2*", "*.tmp"], true),
+            ft("%APPDATA%\\Mozilla\\Firefox\\Crash Reports", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "browser.firefox.vacuum".into(),
+            name: "Mozilla Firefox - Compactar Bases SQLite".into(),
+            description: "Ejecuta VACUUM en places.sqlite y bases internas de Firefox para acelerar el inicio.".into(),
+            category: "browsers".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["firefox.exe".into()],
+        },
+        file_targets: vec![],
+        special_action: Some(SpecialAction::CompactBrowserSqlite(vec![
+            "%APPDATA%\\Mozilla\\Firefox\\Profiles".into(),
+        ])),
+    });
+
+    // =========================================================================
+    // 3. APLICACIONES Y GAMING
+    // =========================================================================
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "app.discord".into(),
+            name: "Discord - Caché y Code Cache".into(),
+            description: "Elimina imágenes, videos y scripts cacheados por Discord sin cerrar tu sesión.".into(),
+            category: "apps".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["Discord.exe".into()],
+        },
+        file_targets: vec![
+            ft("%APPDATA%\\discord\\Cache", &["*"], true),
+            ft("%APPDATA%\\discord\\Code Cache", &["*"], true),
+            ft("%APPDATA%\\discord\\GPUCache", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "app.spotify".into(),
+            name: "Spotify - Caché de Streaming".into(),
+            description: "Limpia caché temporal de audio e imágenes de Spotify.".into(),
+            category: "apps".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["Spotify.exe".into()],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Spotify\\Storage", &["*"], true),
+            ft("%LOCALAPPDATA%\\Spotify\\Browser\\Cache", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "app.steam".into(),
+            name: "Steam - Caché Web y Logs".into(),
+            description: "Limpia htmlcache, appcache/httpcache y dumps de Steam (no toca tus juegos).".into(),
+            category: "apps".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Steam\\htmlcache\\Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Steam\\htmlcache\\Code Cache", &["*"], true),
+            ft("%PROGRAMFILES(X86)%\\Steam\\dumps", &["*"], true),
+            ft("%PROGRAMFILES(X86)%\\Steam\\logs", &["*.txt", "*.log"], false),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "app.gpu_shaders".into(),
+            name: "NVIDIA / AMD - Caché de Shaders GPU".into(),
+            description: "Limpia caché de shaders DXCache, GLCache y AMD DxCache para recuperar GBs.".into(),
+            category: "apps".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\NVIDIA\\DXCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\NVIDIA\\GLCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\AMD\\DxCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\AMD\\GLCache", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "app.vscode".into(),
+            name: "VS Code - Caché y Logs".into(),
+            description: "Elimina Cache, CachedData, GPUCache y logs antiguos de Visual Studio Code.".into(),
+            category: "apps".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%APPDATA%\\Code\\Cache", &["*"], true),
+            ft("%APPDATA%\\Code\\CachedData", &["*"], true),
+            ft("%APPDATA%\\Code\\GPUCache", &["*"], true),
+            ft("%APPDATA%\\Code\\logs", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "app.epic".into(),
+            name: "Epic Games Launcher - WebCache".into(),
+            description: "Limpia webcache y logs del launcher de Epic Games.".into(),
+            category: "apps".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\webcache", &["*"], true),
+            ft("%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\Logs", &["*.log"], false),
+        ],
+        special_action: None,
+    });
+
+    // =========================================================================
+    // 4. DESARROLLO Y PAQUETES (Opcional - enorme ahorro de espacio)
+    // =========================================================================
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "dev.npm".into(),
+            name: "NPM / Node.js Cache".into(),
+            description: "Limpia la caché de paquetes descargados de npm (%LOCALAPPDATA%\\npm-cache).".into(),
+            category: "dev".into(),
+            default_enabled: false,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\npm-cache", &["*"], true),
+            ft("%APPDATA%\\npm-cache", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "dev.pip".into(),
+            name: "Python pip Cache".into(),
+            description: "Elimina ruedas (.whl) y descargas antiguas en %LOCALAPPDATA%\\pip\\cache.".into(),
+            category: "dev".into(),
+            default_enabled: false,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![ft("%LOCALAPPDATA%\\pip\\cache", &["*"], true)],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "dev.nuget".into(),
+            name: "NuGet HTTP Cache (.NET)".into(),
+            description: "Limpia caché temporal v3-cache de NuGet.".into(),
+            category: "dev".into(),
+            default_enabled: false,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![ft("%LOCALAPPDATA%\\NuGet\\v3-cache", &["*"], true)],
+        special_action: None,
+    });
+
+    rules
+}
