@@ -1,0 +1,40 @@
+[English](README.md) | **Español**
+
+# LapiCleaner
+
+Herramienta liviana y portable de limpieza, optimización y mantenimiento para Windows, escrita en **Rust** (~2,3 MB, ejecutable único sin instalador ni servicios en segundo plano).
+
+![LapiCleaner](docs/screenshot.png)
+
+## Modos de uso
+
+- **Modo Fácil**: seleccionar con casillas qué incluir (*Basura de Windows*, *Papelera*, *Caché de Navegadores*, *Apps y Juegos*, *Cookies e Historial*, *Registro* y *Liberar RAM*), revisar **exactamente qué archivos y tamaños se van a eliminar** antes de confirmar y limpiar en un clic.
+- **Modo Pro**: habilita el conjunto completo de 10 herramientas avanzadas.
+- **Guía técnica `?` integrada**: cada sección y tarjeta incluye un botón `?` que detalla las APIs de Windows, rutas, claves de registro y garantías de seguridad.
+
+## Funciones incluidas
+
+- **Limpieza Profunda**: archivos temporales de Windows, Papelera nativa (`SHEmptyRecycleBinW`), volcados BSOD/CrashDumps, caché de miniaturas e iconos, logs de Windows (preservando `PFRO.log`), WER, DirectX Shader Cache, caché de Windows Update/Delivery Optimization, navegadores (Chrome, Edge, Brave, Firefox, Opera, Opera GX, Vivaldi) con compactación **SQLite `VACUUM`**, cachés de apps/juegos (Discord, Spotify, Steam, Epic, shaders NVIDIA/AMD, VS Code) y cachés de desarrollo (npm, pip, NuGet).
+- **Limpiador de Registro con respaldo `.reg` automático**: escanea 8 categorías de referencias huérfanas y genera un archivo `.reg` de respaldo antes de modificar claves, con restauración en un clic.
+- **RAM, Procesos y Energía**: recorte de Working Set (`EmptyWorkingSet`) sin cerrar aplicaciones activas, monitor de procesos, cambio de planes de energía (`powercfg`) y utilidades nativas (Flush DNS, Reset Winsock, DISM, limpieza WinSxS y Winget).
+- **Paginación y Memoria Virtual**: inspección y ajuste de `pagefile.sys`, control de hibernación (`hiberfil.sys`), compresión de memoria y limpieza de pagefile al apagar.
+- **Desfragmentación y SSD TRIM**: detecta automáticamente unidades **NVMe/SSD** frente a **HDD** — ejecuta **Re-TRIM** en SSDs (sin desgaste innecesario) y análisis o desfragmentación en discos rígidos mecánicos.
+- **Inicio y Servicios de Windows**: habilitación y deshabilitación reversible de programas de inicio (`StartupApproved\Run`) y control de servicios protegiendo los críticos del sistema.
+- **Analizador de Disco y Duplicados**: desglose por tipo de archivo, carpetas y archivos más pesados, y detección de duplicados exactos en 3 etapas con hash paralelo **BLAKE3**.
+- **Desinstalador**: programas Win32 clásicos y paquetes removibles de Microsoft Store (`AppX`).
+- **Privacidad y Trituradora Segura**: ajustes de privacidad de Windows, borrado seguro multipasada (1 pasada de ceros, 3 pasadas DoD 5220.22-M o 7 pasadas con renombrado MFT) y limpieza segura de espacio libre.
+
+## Descarga
+
+Descargar el ejecutable portable `LapiCleaner-v1.0.0-windows-x64.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
+
+- **Requisitos**: Windows 10 / 11 (x64) con WebView2 (incluido por defecto en Windows).
+- Para funciones administrativas (Paginación, TRIM/Desfrag, Registro HKLM, Servicios), utilizar el botón **Modo Administrador** dentro de la aplicación.
+
+## Compilar desde el código fuente
+
+```powershell
+cargo build --release
+```
+
+El binario optimizado se genera en `target/release/lapicleaner.exe`.

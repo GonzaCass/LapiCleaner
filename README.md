@@ -1,38 +1,40 @@
+**English** | [Español](README.es.md)
+
 # LapiCleaner
 
-Herramienta liviana y portable de limpieza, optimización y mantenimiento para Windows, escrita en **Rust** (~2.2 MB, sin instalador ni servicios en segundo plano).
+Lightweight, portable Windows system cleaning, optimization, and maintenance utility written in **Rust** (~2.3 MB single executable, no installer, no background service).
 
 ![LapiCleaner](docs/screenshot.png)
 
-## Modos de uso
+## Modes
 
-- **Modo Fácil**: seleccionás con checkboxes qué querés incluir (*Basura de Windows*, *Papelera*, *Caché de Navegadores*, *Apps y Juegos*, *Cookies e Historial*, *Registro* y *Liberar RAM*), ves **exactamente qué archivos se van a borrar** antes de confirmar y limpiás en 1 clic.
-- **Modo Pro**: desbloquea la suite completa de herramientas avanzadas.
-- **Botón `?` en cada sección y tarjeta**: explicación técnica de qué hace cada función, qué rutas o APIs utiliza y qué mantiene intacto.
+- **Easy Mode**: select what to include via checkboxes (*Windows Junk*, *Recycle Bin*, *Browser Cache*, *Apps & Games*, *Cookies & History*, *Registry*, and *Free RAM*), inspect **the exact list of files and sizes to be removed** before cleaning, and execute in one click.
+- **Pro Mode**: unlocks the complete 10-tool maintenance suite.
+- **Built-in `?` technical guide**: every section and card includes a `?` button detailing the underlying Win32 APIs, target paths, registry keys, and safety guarantees.
 
-## Funciones incluidas
+## Features
 
-- **Limpieza Profunda**: temporales de Windows, Papelera nativa (`SHEmptyRecycleBinW`), volcados BSOD/CrashDumps, miniaturas, logs, WER, DirectX Shader Cache, caché de Windows Update, navegadores (Chrome, Edge, Brave, Firefox, Opera, Opera GX, Vivaldi) con compactación **SQLite `VACUUM`**, apps/juegos (Discord, Spotify, Steam, Epic, shaders NVIDIA/AMD, VS Code) y cachés de desarrollo (npm, pip, NuGet).
-- **Limpiador de Registro con backup `.reg` automático**: escanea 8 categorías de referencias huérfanas y genera un respaldo `.reg` antes de modificar nada, con restauración en 1 clic.
-- **RAM, Procesos y Energía**: recorte de Working Set (`EmptyWorkingSet`) sin cerrar tus aplicaciones, monitor de procesos, cambio de planes de energía (`powercfg`) y utilidades nativas (Flush DNS, Reset Winsock, DISM, WinSxS, Winget).
-- **Paginación y Memoria Virtual**: inspección y ajuste de `pagefile.sys`, control de hibernación (`hiberfil.sys`), compresión de memoria y borrado de pagefile al apagar.
-- **Desfragmentación y SSD TRIM**: detecta automáticamente si cada unidad es **NVMe/SSD** (aplica **Re-TRIM** sin desgaste innecesario) o **HDD** (análisis y desfragmentación).
-- **Inicio y Servicios de Windows**: activa o desactiva programas de inicio de forma reversible (`StartupApproved\Run`) y controla servicios protegiendo los críticos del sistema.
-- **Analizador de Disco y Duplicados**: desglose visual por tipo de archivo, carpetas/archivos más pesados y buscador de duplicados exactos en 3 etapas con hash **BLAKE3**.
-- **Desinstalador**: programas Win32 clásicos y aplicaciones removibles de Microsoft Store (`AppX`).
-- **Privacidad y Trituradora Segura**: ajustes de privacidad de Windows, borrado seguro multi-pasada (1, 3 pasadas DoD 5220.22-M o 7 pasadas) y limpieza segura de espacio libre.
+- **Deep Cleaner**: Windows temporary files, native Recycle Bin (`SHEmptyRecycleBinW`), BSOD/CrashDumps, thumbnail & icon caches, Windows logs (preserving `PFRO.log`), WER, DirectX Shader Cache, Windows Update/Delivery Optimization cache, browsers (Chrome, Edge, Brave, Firefox, Opera, Opera GX, Vivaldi) with **SQLite `VACUUM`** compaction, apps/gaming caches (Discord, Spotify, Steam, Epic, NVIDIA/AMD shader cache, VS Code), and developer caches (npm, pip, NuGet).
+- **Registry Cleaner with automatic `.reg` backup**: scans 8 categories of orphaned references and exports a `.reg` backup before applying changes, with 1-click restore.
+- **RAM, Processes & Power Plans**: trims background process working sets (`EmptyWorkingSet`) without closing running applications, process monitor, Windows Power Plan switcher (`powercfg`), and native maintenance utilities (Flush DNS, Winsock Reset, DISM, WinSxS cleanup, Winget).
+- **Virtual Memory (Paging) & Hibernation**: inspect and configure `pagefile.sys`, toggle hibernation (`hiberfil.sys`), control Windows Memory Compression, and toggle `ClearPageFileAtShutdown`.
+- **Defragmentation & SSD TRIM**: automatically detects **NVMe/SSD** vs **HDD** drives — runs **Re-TRIM** on SSDs (avoiding unnecessary wear) and analysis/defragmentation on mechanical HDDs.
+- **Startup & Services Manager**: reversibly enable/disable startup entries (`StartupApproved\Run`) and control Windows services while protecting critical system services.
+- **Disk Analyzer & Duplicate Finder**: breakdown by file type, largest folders/files, and 3-stage parallel exact duplicate detection using **BLAKE3** hashing.
+- **Software Uninstaller**: Win32 installed programs and removable Microsoft Store (`AppX`) packages.
+- **Privacy Tweaks & Secure Shredder**: Windows privacy switches, multi-pass file shredding (1-pass zero, 3-pass DoD 5220.22-M, or 7-pass with MFT rename), and safe free-space wiping.
 
-## Descarga
+## Download
 
-Descargá el ejecutable portable `LapiCleaner-v1.0.0-windows-x64.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
+Download the portable binary `LapiCleaner-v1.0.0-windows-x64.exe` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
 
-- **Requisitos**: Windows 10 / 11 (x64) con WebView2 (incluido por defecto en Windows).
-- Para funciones de sistema (Paginación, TRIM/Desfrag, Registro HKLM, Servicios), podés usar el botón **Modo Administrador** dentro de la misma app.
+- **Requirements**: Windows 10 / 11 (x64) with WebView2 (pre-installed on Windows).
+- For elevated operations (Paging, TRIM/Defrag, HKLM Registry, Services), use the in-app **Administrator Mode** button.
 
-## Compilar desde el código fuente
+## Build from source
 
 ```powershell
 cargo build --release
 ```
 
-El binario optimizado se genera en `target/release/lapicleaner.exe`.
+The optimized standalone executable is written to `target/release/lapicleaner.exe`.
