@@ -192,6 +192,12 @@ const TECH_HELP = {
     tech: "Consulta en tiempo real contadores de CPU, uso de memoria física y virtual, tiempo de actividad del sistema y espacio disponible por partición mediante la librería nativa sysinfo.",
     targets: "Lectura pasiva de métricas del hardware y sistema operativo.",
     safe: "100% solo lectura; consume recursos mínimos y se actualiza cada 15 segundos."
+  },
+  updater: {
+    title: "Actualizaciones Automáticas",
+    tech: "Consulta por HTTPS el último release estable en GitHub (api.github.com/repos/GonzaCass/LapiCleaner/releases/latest) al iniciar y al pulsar el botón. Si hay una versión nueva, descarga el ejecutable oficial, valida su cabecera PE ('MZ'), reemplaza el binario actual y reinicia la app automáticamente.",
+    targets: "Únicamente descargas firmadas desde github.com/GonzaCass/LapiCleaner/releases/download/.",
+    safe: "No envía telemetría ni datos personales. Nunca actualiza sin tu confirmación en el modal."
   }
 };
 
@@ -218,8 +224,78 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     closeHelpModal();
     closeDetailModal();
+    closeUpdateModal();
   }
 });
+
+// ==================== AUTOMATIC UPDATES ====================
+let latestUpdateInfo = null;
+
+async function checkForUpdates(silent = false) {
+  const btn = document.getElementById("btnCheckUpdate");
+  if (!silent && btn) { btn.disabled = true; btn.textContent = "⏳ Buscando..."; }
+  try {
+    const info = await invoke("CheckForUpdates");
+    latestUpdateInfo = info;
+    if (info.current_version) {
+      const lbl = document.getElementById("appVersionLabel");
+      if (lbl) lbl.textContent = info.current_version;
+    }
+    if (info.update_available && info.download_url) {
+      if (btn) {
+        btn.classList.add("has-update");
+        btn.textContent = `⬆️ Nueva ${info.latest_version}`;
+      }
+      if (!silent) openUpdateModal(info);
+      else toast(`Nueva versión ${info.latest_version} disponible.`, "ok");
+    } else {
+      if (btn) {
+        btn.classList.remove("has-update");
+        btn.textContent = "✓ Al día";
+      }
+      if (!silent) toast(`Ya tenés la última versión (${info.current_version}).`, "ok");
+    }
+  } catch (e) {
+    if (btn) btn.textContent = "↻ Buscar actualización";
+    if (!silent) toast(e.message, "err");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function handleUpdateClick() {
+  if (latestUpdateInfo && latestUpdateInfo.update_available && latestUpdateInfo.download_url) {
+    openUpdateModal(latestUpdateInfo);
+  } else {
+    checkForUpdates(false);
+  }
+}
+
+function openUpdateModal(info) {
+  document.getElementById("updModalTitle").textContent = `Actualización ${info.latest_version}`;
+  document.getElementById("updModalMeta").textContent =
+    `Versión actual: ${info.current_version} → Nueva: ${info.latest_version}` +
+    (info.asset_size ? ` (${fmtBytes(info.asset_size)})` : "");
+  document.getElementById("updModalNotes").textContent = info.notes || "Nueva versión estable disponible en GitHub.";
+  document.getElementById("updateModal").classList.remove("hidden");
+}
+
+function closeUpdateModal() {
+  document.getElementById("updateModal").classList.add("hidden");
+}
+
+async function installAvailableUpdate() {
+  if (!latestUpdateInfo || !latestUpdateInfo.download_url) return;
+  const btn = document.getElementById("btnInstallUpdate");
+  btn.disabled = true; btn.textContent = "⏳ Descargando...";
+  try {
+    const r = await invoke("InstallUpdate", { download_url: latestUpdateInfo.download_url });
+    toast(r.message, "ok");
+  } catch (e) {
+    toast(e.message, "err");
+    btn.disabled = false; btn.textContent = "⬇️ Descargar e instalar";
+  }
+}
 
 // ==================== EASY / PRO MODE & NAVIGATION ====================
 const TAB_TITLES = {
@@ -1125,3 +1201,4 @@ async function runWipeFreeSpace() {
 setAppMode("easy");
 refreshOverview();
 setInterval(refreshOverview, 15000);
+setTimeout(() => checkForUpdates(true), 2500);

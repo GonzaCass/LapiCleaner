@@ -44,7 +44,7 @@
         </div>
         <div>
           <div class="brand-name">LapiCleaner</div>
-          <div class="brand-sub">v1.0</div>
+          <div class="brand-sub" id="appVersionLabel">v1.1.0</div>
         </div>
       </div>
 
@@ -138,6 +138,10 @@
       </nav>
 
       <div class="sidebar-footer">
+        <div class="update-row">
+          <button id="btnCheckUpdate" class="btn-update" onclick="handleUpdateClick()">↻ Buscar actualización</button>
+          <button class="help-dot sm" title="¿Cómo funcionan las actualizaciones?" onclick="openHelp('updater')">?</button>
+        </div>
         <div id="adminBadge" class="admin-badge standard">
           <span class="status-dot"></span>
           <span id="adminBadgeText">Verificando...</span>
@@ -768,6 +772,22 @@
           <div class="help-label">🛡️ Seguridad y qué NO toca</div>
           <p id="helpModalSafe"></p>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update Modal -->
+  <div id="updateModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeUpdateModal()">
+    <div class="modal-box help-modal-box">
+      <div class="card-header">
+        <h3 id="updModalTitle">Actualización disponible</h3>
+        <button class="btn-sm" onclick="closeUpdateModal()">✕</button>
+      </div>
+      <div id="updModalMeta" class="muted" style="margin-bottom:10px"></div>
+      <pre id="updModalNotes" class="console-box" style="margin-bottom:14px;color:var(--text-main)"></pre>
+      <div class="action-btns" style="justify-content:flex-end">
+        <button class="btn btn-ghost" onclick="closeUpdateModal()">Más tarde</button>
+        <button class="btn btn-emerald" id="btnInstallUpdate" onclick="installAvailableUpdate()">⬇️ Descargar e instalar</button>
       </div>
     </div>
   </div>

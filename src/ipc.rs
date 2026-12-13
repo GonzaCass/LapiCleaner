@@ -74,6 +74,10 @@ pub enum IpcCommand {
     // File Shredder & Wipe Free Space
     ShredFiles { paths: Vec<String>, passes: u8 },
     WipeFreeSpace { drive: String, max_mb: u64 },
+
+    // Automatic Updates (GitHub Releases)
+    CheckForUpdates,
+    InstallUpdate { download_url: String },
 }
 
 #[derive(Debug, Serialize)]

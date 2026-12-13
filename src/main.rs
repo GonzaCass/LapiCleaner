@@ -12,6 +12,7 @@ mod shredder;
 mod startup;
 mod system_info;
 mod uninstaller;
+mod updater;
 mod win_util;
 
 use ipc::{IncomingMessage, IpcCommand, IpcEnvelope};
@@ -227,6 +228,17 @@ fn dispatch_command(cmd: IpcCommand, proxy: &EventLoopProxy<UserEvent>) -> Resul
         IpcCommand::WipeFreeSpace { drive, max_mb } => {
             let res = shredder::wipe_free_space(&drive, max_mb)?;
             Ok(serde_json::to_value(res).unwrap())
+        }
+
+        // Automatic Updates
+        IpcCommand::CheckForUpdates => {
+            let info = updater::check_for_updates()?;
+            Ok(serde_json::to_value(info).unwrap())
+        }
+        IpcCommand::InstallUpdate { download_url } => {
+            let msg = updater::download_and_schedule_install(&download_url)?;
+            let _ = proxy.send_event(UserEvent::ExitApp);
+            Ok(json!({ "message": msg }))
         }
     }
 }

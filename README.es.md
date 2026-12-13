@@ -23,10 +23,11 @@ Herramienta liviana y portable de limpieza, optimización y mantenimiento para W
 - **Analizador de Disco y Duplicados**: desglose por tipo de archivo, carpetas y archivos más pesados, y detección de duplicados exactos en 3 etapas con hash paralelo **BLAKE3**.
 - **Desinstalador**: programas Win32 clásicos y paquetes removibles de Microsoft Store (`AppX`).
 - **Privacidad y Trituradora Segura**: ajustes de privacidad de Windows, borrado seguro multipasada (1 pasada de ceros, 3 pasadas DoD 5220.22-M o 7 pasadas con renombrado MFT) y limpieza segura de espacio libre.
+- **Actualizaciones Automáticas**: verifica silenciosamente GitHub Releases al iniciar y permite descargar, validar la cabecera PE y reemplazar el ejecutable automáticamente en un clic.
 
 ## Descarga
 
-Descargar el ejecutable portable `LapiCleaner-v1.0.0-windows-x64.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
+Descargar el ejecutable portable `LapiCleaner-v1.1.0-windows-x64.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
 
 - **Requisitos**: Windows 10 / 11 (x64) con WebView2 (incluido por defecto en Windows).
 - Para funciones administrativas (Paginación, TRIM/Desfrag, Registro HKLM, Servicios), utilizar el botón **Modo Administrador** dentro de la aplicación.
