@@ -9,6 +9,8 @@ pub struct EasyModeOptions {
     pub browser_cache: bool,
     pub browser_privacy: bool,
     pub apps_gaming: bool,
+    #[serde(default)]
+    pub work_apps: bool,
     pub registry: bool,
     pub ram_optimize: bool,
 }
@@ -94,6 +96,19 @@ fn rule_ids_for_options(opts: &EasyModeOptions) -> Vec<(&'static str, &'static s
             .map(|r| r.id.clone())
             .collect();
         groups.push(("apps_gaming", "Caché de Apps y Juegos (Discord, Spotify, Steam, GPU)", ids));
+    }
+
+    if opts.work_apps {
+        let ids: Vec<String> = all
+            .iter()
+            .filter(|r| r.category == "work")
+            .map(|r| r.id.clone())
+            .collect();
+        groups.push((
+            "work_apps",
+            "Trabajo y Oficina (Office, Outlook, Teams, WorkSpaces, WhatsApp, Slack, Zoom)",
+            ids,
+        ));
     }
 
     groups

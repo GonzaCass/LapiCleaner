@@ -607,7 +607,239 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
     });
 
     // =========================================================================
-    // 4. DESARROLLO Y PAQUETES (Opcional - enorme ahorro de espacio)
+    // 4. TRABAJO Y OFICINA (Office, Outlook, Teams, WorkSpaces, WhatsApp, etc.)
+    // =========================================================================
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "work.office".into(),
+            name: "Microsoft Office (Word, Excel, PowerPoint, M365)".into(),
+            description: "Limpia caché WebView/Wef, WebServiceCache, logs OTele y temporales de Office Hub (no borra documentos).".into(),
+            category: "work".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["WINWORD.EXE".into(), "EXCEL.EXE".into(), "POWERPNT.EXE".into()],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\Wef", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\WebServiceCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\OfficeFileCache", &["*.tmp", "*.fsf"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Office\\OTele", &["*.etl", "*.log", "*.tmp"], true),
+            ft("%LOCALAPPDATA%\\Packages\\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe\\TempState", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe\\AC\\Temp", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "work.outlook".into(),
+            name: "Microsoft Outlook (Clásico y Nuevo)".into(),
+            description: "Elimina caché de adjuntos temporales (Content.Outlook), caché WebView2 de New Outlook y logs (preserva .ost/.pst).".into(),
+            category: "work".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["OUTLOOK.EXE".into(), "olk.exe".into()],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache\\Content.Outlook", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Outlook", &["*.tmp", "*.log", "*.etl", "*.bak"], false),
+            ft("%LOCALAPPDATA%\\Microsoft\\Olk\\EBWebView\\Default\\Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Olk\\EBWebView\\Default\\Code Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Olk\\EBWebView\\Default\\GPUCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Olk\\EBWebView\\Default\\GrShaderCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Olk\\EBWebView\\Default\\GraphiteDawnCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Olk\\EBWebView\\Default\\Service Worker\\CacheStorage", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\Olk\\logs", &["*.log", "*.txt", "*.etl"], true),
+            ft("%LOCALAPPDATA%\\Packages\\Microsoft.OutlookForWindows_8wekyb3d8bbwe\\TempState", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\Microsoft.OutlookForWindows_8wekyb3d8bbwe\\AC\\Temp", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "work.teams".into(),
+            name: "Microsoft Teams (Clásico y Nuevo)".into(),
+            description: "Limpia cachés WebView2, GPUCache, Code Cache y logs de Teams sin cerrar tu sesión.".into(),
+            category: "work".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["ms-teams.exe".into(), "Teams.exe".into()],
+        },
+        file_targets: vec![
+            // New Teams (MSIX)
+            ft("%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\WV2Profile_tfw\\Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\WV2Profile_tfw\\Code Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\WV2Profile_tfw\\GPUCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\WV2Profile_tfw\\GrShaderCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\WV2Profile_tfw\\GraphiteDawnCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\WV2Profile_tfw\\Service Worker\\CacheStorage", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\Logs", &["*.log", "*.txt"], true),
+            ft("%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\TempState", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\AC\\Temp", &["*"], true),
+            // Classic Teams
+            ft("%APPDATA%\\Microsoft\\Teams\\Cache", &["*"], true),
+            ft("%APPDATA%\\Microsoft\\Teams\\Code Cache", &["*"], true),
+            ft("%APPDATA%\\Microsoft\\Teams\\GPUCache", &["*"], true),
+            ft("%APPDATA%\\Microsoft\\Teams\\blob_storage", &["*"], true),
+            ft("%APPDATA%\\Microsoft\\Teams\\Service Worker\\CacheStorage", &["*"], true),
+            ft("%APPDATA%\\Microsoft\\Teams", &["*.log", "logs.txt"], false),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "work.workspaces".into(),
+            name: "Amazon WorkSpaces".into(),
+            description: "Limpia logs de conexión, caché WebView2 y dumps de Amazon WorkSpaces (preserva perfiles y registro).".into(),
+            category: "work".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["workspaces.exe".into()],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Amazon Web Services\\Amazon WorkSpaces\\logs", &["*.log", "*.txt", "*.zip"], true),
+            ft("%LOCALAPPDATA%\\Amazon Web Services\\Amazon WorkSpaces\\cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Amazon Web Services\\Amazon WorkSpaces\\CrashDumps", &["*.dmp"], true),
+            ft("%LOCALAPPDATA%\\Amazon Web Services\\Amazon WorkSpaces\\WebView2\\EBWebView\\Default\\Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Amazon Web Services\\Amazon WorkSpaces\\WebView2\\EBWebView\\Default\\Code Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Amazon Web Services\\Amazon WorkSpaces\\WebView2\\EBWebView\\Default\\GPUCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Amazon Web Services\\Amazon WorkSpaces\\WebView2\\EBWebView\\Default\\GrShaderCache", &["*"], true),
+            ft("%APPDATA%\\Amazon Web Services\\Amazon WorkSpaces\\logs", &["*.log", "*.txt"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "work.whatsapp".into(),
+            name: "WhatsApp Desktop".into(),
+            description: "Limpia caché WebView2, temporales y logs de WhatsApp Desktop sin tocar tus chats ni tu sesión.".into(),
+            category: "work".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["WhatsApp.exe".into()],
+        },
+        file_targets: vec![
+            // Store / MSIX WhatsApp (WebView2)
+            ft("%LOCALAPPDATA%\\Packages\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\\LocalCache\\EBWebView\\Default\\Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\\LocalCache\\EBWebView\\Default\\Code Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\\LocalCache\\EBWebView\\Default\\GPUCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\\LocalCache\\EBWebView\\Default\\GrShaderCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\\LocalCache\\EBWebView\\Default\\GraphiteDawnCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\\LocalCache\\EBWebView\\Default\\Service Worker\\CacheStorage", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\\TempState", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\\AC\\Temp", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\\LocalState\\logs", &["*.log", "*.txt"], true),
+            // Legacy Desktop WhatsApp
+            ft("%APPDATA%\\WhatsApp\\Cache", &["*"], true),
+            ft("%APPDATA%\\WhatsApp\\Code Cache", &["*"], true),
+            ft("%APPDATA%\\WhatsApp\\GPUCache", &["*"], true),
+            ft("%APPDATA%\\WhatsApp\\logs", &["*.log", "*.txt"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "work.slack".into(),
+            name: "Slack - Caché y Logs".into(),
+            description: "Elimina Cache, Code Cache, GPUCache y logs de Slack sin cerrar espacios de trabajo.".into(),
+            category: "work".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["slack.exe".into()],
+        },
+        file_targets: vec![
+            ft("%APPDATA%\\Slack\\Cache", &["*"], true),
+            ft("%APPDATA%\\Slack\\Code Cache", &["*"], true),
+            ft("%APPDATA%\\Slack\\GPUCache", &["*"], true),
+            ft("%APPDATA%\\Slack\\Service Worker\\CacheStorage", &["*"], true),
+            ft("%APPDATA%\\Slack\\logs", &["*.log", "*.txt"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "work.zoom".into(),
+            name: "Zoom - Caché WebView y Logs".into(),
+            description: "Limpia logs de reuniones, volcados y WebviewCache de Zoom (mantiene fondos y ajustes).".into(),
+            category: "work".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["Zoom.exe".into()],
+        },
+        file_targets: vec![
+            ft("%APPDATA%\\Zoom\\logs", &["*.log", "*.txt", "*.dmp"], true),
+            ft("%APPDATA%\\Zoom\\data\\WebviewCache", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "work.onedrive_logs".into(),
+            name: "OneDrive - Logs y Diagnósticos".into(),
+            description: "Elimina registros de diagnóstico (.odl/.log) de OneDrive sin tocar tus archivos sincronizados.".into(),
+            category: "work".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Microsoft\\OneDrive\\logs", &["*.log", "*.odl", "*.odlgz", "*.aodl", "*.txt"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\OneDrive\\setup\\logs", &["*.log", "*.txt"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "work.adobe".into(),
+            name: "Adobe Acrobat / Creative Cloud - Caché y Logs".into(),
+            description: "Limpia caché de Acrobat DC, Media Cache Files y logs de Creative Cloud/OOBE.".into(),
+            category: "work".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Adobe\\Acrobat\\DC\\Cache", &["*"], true),
+            ft("%APPDATA%\\Adobe\\Common\\Media Cache Files", &["*"], true),
+            ft("%LOCALAPPDATA%\\Adobe\\OOBE", &["*.log"], false),
+            ft("%LOCALAPPDATA%\\Adobe\\Creative Cloud Libraries\\logs", &["*.log"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "work.collab_extra".into(),
+            name: "Notion / Telegram / Webex - Caché".into(),
+            description: "Limpia caché de previews y logs de Notion, Telegram Desktop y Cisco Webex sin cerrar sesiones.".into(),
+            category: "work".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec!["Notion.exe".into(), "Telegram.exe".into()],
+        },
+        file_targets: vec![
+            ft("%APPDATA%\\Notion\\Cache", &["*"], true),
+            ft("%APPDATA%\\Notion\\Code Cache", &["*"], true),
+            ft("%APPDATA%\\Notion\\GPUCache", &["*"], true),
+            ft("%APPDATA%\\Notion\\logs", &["*.log"], true),
+            ft("%APPDATA%\\Telegram Desktop\\tdata\\user_data\\cache", &["*"], true),
+            ft("%APPDATA%\\Telegram Desktop\\tdata\\user_data\\media_cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\WebEx\\wbxcache", &["*"], true),
+            ft("%LOCALAPPDATA%\\CiscoSpark\\Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\CiscoSpark\\logs", &["*.log"], true),
+        ],
+        special_action: None,
+    });
+
+    // =========================================================================
+    // 5. DESARROLLO Y PAQUETES (Opcional - enorme ahorro de espacio)
     // =========================================================================
     rules.push(CleanerRule {
         meta: CleanerRuleMeta {

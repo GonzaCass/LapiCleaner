@@ -44,7 +44,7 @@
         </div>
         <div>
           <div class="brand-name">LapiCleaner</div>
-          <div class="brand-sub" id="appVersionLabel">v1.1.0</div>
+          <div class="brand-sub" id="appVersionLabel">v1.2.0</div>
         </div>
       </div>
 
@@ -299,6 +299,19 @@
               <div class="ec-found" id="found_apps_gaming">Sin analizar</div>
             </label>
 
+            <label class="easy-card checked" style="--c:#60a5fa" data-key="work_apps">
+              <div class="ec-top">
+                <span class="ec-icon">💼</span>
+                <div class="ec-controls">
+                  <button type="button" class="help-dot sm" title="¿Qué hace técnicamente?" onclick="openCardHelp(event, 'card_work_apps')">?</button>
+                  <input type="checkbox" id="opt_work_apps" checked onchange="syncEasyCard(this)"/>
+                </div>
+              </div>
+              <div class="ec-title">Trabajo y Oficina</div>
+              <div class="ec-tag">Office • Teams • WorkSpaces • WhatsApp</div>
+              <div class="ec-found" id="found_work_apps">Sin analizar</div>
+            </label>
+
             <label class="easy-card" style="--c:#f59e0b" data-key="browser_privacy">
               <div class="ec-top">
                 <span class="ec-icon">🍪</span>
@@ -401,6 +414,7 @@
               <button class="pill-tab active" data-cat="all">Todas</button>
               <button class="pill-tab" data-cat="windows">Windows</button>
               <button class="pill-tab" data-cat="browsers">Navegadores</button>
+              <button class="pill-tab" data-cat="work">Trabajo</button>
               <button class="pill-tab" data-cat="apps">Apps y Juegos</button>
               <button class="pill-tab" data-cat="dev">Desarrollo</button>
             </div>

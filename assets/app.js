@@ -91,6 +91,12 @@ const TECH_HELP = {
     targets: "Discord (Cache/Code Cache/GPUCache), Spotify\\Storage, Steam\\htmlcache, Epic webcache, NVIDIA/AMD DXCache/GLCache y VS Code Cache.",
     safe: "NO borra tus juegos instalados, partidas guardadas, chats ni credenciales. Los drivers de video recompilan shaders nuevos automáticamente al jugar."
   },
+  card_work_apps: {
+    title: "Trabajo y Oficina",
+    tech: "Limpia cachés WebView2, temporales de adjuntos, logs de diagnóstico y cachés de previews de aplicaciones laborales: Microsoft Office, Outlook (clásico y nuevo), Teams (clásico y nuevo), Amazon WorkSpaces, WhatsApp Desktop, Slack, Zoom, logs de OneDrive, Adobe Acrobat/CC, Notion, Telegram y Webex.",
+    targets: "Office 16.0 (Wef/WebServiceCache/OTele), Content.Outlook, Olk\\EBWebView, MSTeams\\EBWebView y Logs, Amazon WorkSpaces (logs/cache/WebView2), WhatsAppDesktop\\LocalCache\\EBWebView y TempState, Slack, Zoom\\logs, OneDrive\\logs, Adobe Cache.",
+    safe: "NO borra correos (.ost/.pst), ni documentos de Office/OneDrive, ni chats de WhatsApp/Teams/Slack, ni perfiles de Amazon WorkSpaces ni sesiones iniciadas."
+  },
   card_browser_privacy: {
     title: "Cookies e Historial",
     tech: "Elimina las bases de datos de historial de navegación, enlaces visitados, autocompletado de URLs y archivos de cookies/tracking de tus navegadores.",
@@ -417,6 +423,7 @@ function getEasyOptions() {
     browser_cache: document.getElementById("opt_browser_cache").checked,
     browser_privacy: document.getElementById("opt_browser_privacy").checked,
     apps_gaming: document.getElementById("opt_apps_gaming").checked,
+    work_apps: document.getElementById("opt_work_apps").checked,
     registry: document.getElementById("opt_registry").checked,
     ram_optimize: document.getElementById("opt_ram_optimize").checked,
   };
@@ -430,7 +437,7 @@ function syncEasyCard(checkbox) {
 function easyPreset(mode) {
   const defaults = {
     windows_junk: true, recycle_bin: true, browser_cache: true,
-    apps_gaming: true, browser_privacy: false, registry: true, ram_optimize: true,
+    apps_gaming: true, work_apps: true, browser_privacy: false, registry: true, ram_optimize: true,
   };
   Object.keys(defaults).forEach(k => {
     const el = document.getElementById("opt_" + k);
@@ -532,7 +539,7 @@ async function runEasyScan() {
       r.total_bytes > 0 ? `✨ Limpiar ${fmtBytes(r.total_bytes)}` : "✨ Limpiar Ahora";
 
     // Update each easy card badge
-    ["windows_junk", "recycle_bin", "browser_cache", "browser_privacy", "apps_gaming", "registry"].forEach(k => {
+    ["windows_junk", "recycle_bin", "browser_cache", "browser_privacy", "apps_gaming", "work_apps", "registry"].forEach(k => {
       const el = document.getElementById("found_" + k);
       if (el) el.textContent = options[k] ? "0 B" : "Desmarcado";
     });
@@ -625,7 +632,7 @@ async function runEasyClean() {
 }
 
 // ==================== PRO DEEP CLEANER ====================
-const CAT_COLORS = { windows: "#00e5ff", browsers: "#38bdf8", apps: "#a855f7", dev: "#f59e0b" };
+const CAT_COLORS = { windows: "#00e5ff", browsers: "#38bdf8", work: "#60a5fa", apps: "#a855f7", dev: "#f59e0b" };
 let allCleanerRules = [];
 let selectedCleanerIds = new Set();
 let cleanerScanMap = new Map();
