@@ -21,6 +21,7 @@ use tao::{
     dpi::LogicalSize,
     event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy},
+    platform::windows::WindowExtWindows,
     window::WindowBuilder,
 };
 use wry::{http, WebViewBuilder};
@@ -41,13 +42,17 @@ fn emit_progress(proxy: &EventLoopProxy<UserEvent>, pct: u8, text: &str) {
     }
 }
 
-fn dispatch_command(cmd: IpcCommand, proxy: &EventLoopProxy<UserEvent>) -> Result<Value, String> {
+fn dispatch_command(
+    cmd: IpcCommand,
+    proxy: &EventLoopProxy<UserEvent>,
+    main_hwnd: isize,
+) -> Result<Value, String> {
     match cmd {
         IpcCommand::GetSystemOverview => {
             Ok(serde_json::to_value(system_info::collect_overview()).unwrap())
         }
         IpcCommand::RelaunchAsAdmin => {
-            win_util::relaunch_as_admin()?;
+            win_util::relaunch_as_admin(main_hwnd)?;
             let _ = proxy.send_event(UserEvent::ExitApp);
             Ok(json!({ "relaunched": true }))
         }
@@ -259,6 +264,7 @@ fn main() -> wry::Result<()> {
         .build(&event_loop)
         .expect("No se pudo crear la ventana");
 
+    let main_hwnd = window.hwnd();
     let ipc_proxy = proxy.clone();
     let webview = WebViewBuilder::new()
         .with_background_color((9, 9, 11, 255))
@@ -280,7 +286,7 @@ fn main() -> wry::Result<()> {
             let proxy_clone = ipc_proxy.clone();
             std::thread::spawn(move || {
                 let envelope = match serde_json::from_str::<IncomingMessage>(&raw) {
-                    Ok(msg) => match dispatch_command(msg.command, &proxy_clone) {
+                    Ok(msg) => match dispatch_command(msg.command, &proxy_clone, main_hwnd) {
                         Ok(data) => IpcEnvelope {
                             id: msg.id,
                             ok: true,

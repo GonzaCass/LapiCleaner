@@ -66,29 +66,92 @@ pub fn is_elevated() -> bool {
     }
 }
 
-pub fn relaunch_as_admin() -> Result<(), String> {
-    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+pub fn relaunch_as_admin(parent_hwnd: isize) -> Result<(), String> {
+    use windows_sys::Win32::Foundation::{GetLastError, ERROR_CANCELLED, HWND, S_FALSE, S_OK};
+    use windows_sys::Win32::System::Com::{
+        CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE,
+    };
+    use windows_sys::Win32::UI::Shell::{ShellExecuteExW, SHELLEXECUTEINFOW};
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let exe_str = exe.to_string_lossy().to_string();
+    let raw_str = exe.to_string_lossy().to_string();
+    let exe_str = raw_str.strip_prefix(r"\\?\").unwrap_or(&raw_str).to_string();
+    let dir_str = Path::new(&exe_str)
+        .parent()
+        .map(|p| p.to_string_lossy().to_string())
+        .unwrap_or_default();
+
     let verb = to_wide_null("runas");
     let file = to_wide_null(&exe_str);
+    let dir = to_wide_null(&dir_str);
 
-    let res = unsafe {
-        ShellExecuteW(
-            std::ptr::null_mut(),
-            verb.as_ptr(),
-            file.as_ptr(),
+    let (ok, last_err) = unsafe {
+        // ShellExecuteExW requires COM STA initialized on the calling thread
+        let hr = CoInitializeEx(
             std::ptr::null(),
-            std::ptr::null(),
-            SW_SHOWNORMAL,
+            (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) as u32,
+        );
+        let com_inited = hr == S_OK || hr == S_FALSE;
+
+        let mut sei: SHELLEXECUTEINFOW = std::mem::zeroed();
+        sei.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as u32;
+        sei.hwnd = parent_hwnd as HWND;
+        sei.lpVerb = verb.as_ptr();
+        sei.lpFile = file.as_ptr();
+        sei.lpDirectory = if dir_str.is_empty() {
+            std::ptr::null()
+        } else {
+            dir.as_ptr()
+        };
+        sei.nShow = SW_SHOWNORMAL;
+
+        let executed = ShellExecuteExW(&mut sei) != 0;
+        let err = if executed { 0 } else { GetLastError() };
+
+        if com_inited {
+            CoUninitialize();
+        }
+        (executed, err)
+    };
+
+    if ok {
+        return Ok(());
+    }
+
+    if last_err == ERROR_CANCELLED {
+        return Err("Elevación cancelada en el aviso de UAC.".to_string());
+    }
+
+    // Fallback via PowerShell Start-Process -Verb RunAs (handles environments where ShellExecuteExW returns non-cancel errors)
+    let ps_file = exe_str.replace('\'', "''");
+    let ps_dir = dir_str.replace('\'', "''");
+    let ps_cmd = if ps_dir.is_empty() {
+        format!("Start-Process -FilePath '{}' -Verb RunAs", ps_file)
+    } else {
+        format!(
+            "Start-Process -FilePath '{}' -WorkingDirectory '{}' -Verb RunAs",
+            ps_file, ps_dir
         )
     };
-    if (res as isize) <= 32 {
-        return Err("Elevación cancelada o rechazada por UAC.".to_string());
+
+    match run_powershell(&ps_cmd) {
+        Ok((0, _, _)) => Ok(()),
+        Ok((_, _, stderr)) => {
+            if stderr.to_lowercase().contains("cancel") {
+                Err("Elevación cancelada en el aviso de UAC.".to_string())
+            } else {
+                Err(format!(
+                    "No se pudo elevar automáticamente (Win32 {}). Hacé clic derecho en el ejecutable → 'Ejecutar como administrador'.",
+                    last_err
+                ))
+            }
+        }
+        Err(_) => Err(format!(
+            "No se pudo elevar automáticamente (Win32 {}). Hacé clic derecho en el ejecutable → 'Ejecutar como administrador'.",
+            last_err
+        )),
     }
-    Ok(())
 }
 
 pub fn open_in_explorer(path: &str) -> Result<(), String> {

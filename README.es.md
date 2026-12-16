@@ -27,7 +27,7 @@ Herramienta liviana y portable de limpieza, optimización y mantenimiento para W
 
 ## Descarga
 
-Descargar el ejecutable portable `LapiCleaner-v1.3.1-windows-x64.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
+Descargar el ejecutable portable `LapiCleaner-v1.3.2-windows-x64.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
 
 - **Requisitos**: Windows 10 / 11 (x64) con WebView2 (incluido por defecto en Windows).
 - Para funciones administrativas (Paginación, TRIM/Desfrag, Registro HKLM, Servicios), utilizar el botón **Modo Administrador** dentro de la aplicación.
