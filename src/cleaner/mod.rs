@@ -400,7 +400,7 @@ where
                     details.push(note);
                 }
                 SpecialAction::CleanWinSxS => {
-                    on_progress(pct, "Optimizando WinSxS con DISM (puede tardar 1-2 min)...");
+                    on_progress(pct, "Optimizando WinSxS con DISM (puede demorar)...");
                     match actions::clean_winsxs_components() {
                         Ok(msg) => {
                             rule_deleted += 1;

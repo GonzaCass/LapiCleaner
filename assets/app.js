@@ -75,7 +75,7 @@ const TECH_HELP = {
   },
   card_win_updates: {
     title: "Actualizaciones de Windows (Profundo)",
-    tech: "1) Pausa brevemente wuauserv/bits/dosvc, borra SoftwareDistribution\\Download, PostRebootEventCache, DeliveryOptimization y USOShared\\Logs, y reinicia los servicios. 2) Ejecuta DISM /StartComponentCleanup /ResetBase sobre WinSxS. 3) Limpia versiones viejas duplicadas de drivers en DriverStore con pnputil (sin /force). 4) Limpia carpetas descomprimidas C:\\NVIDIA y C:\\AMD.",
+    tech: "1) Pausa brevemente wuauserv/bits/dosvc, borra SoftwareDistribution\\Download, PostRebootEventCache, DeliveryOptimization y USOShared\\Logs, y reinicia los servicios. 2) Ejecuta DISM /StartComponentCleanup /ResetBase sobre WinSxS (puede demorar). 3) Limpia versiones viejas duplicadas de drivers en DriverStore con pnputil (sin /force). 4) Limpia carpetas descomprimidas C:\\NVIDIA y C:\\AMD.",
     targets: "SoftwareDistribution\\Download, DeliveryOptimization\\Cache, WinSxS (paquetes reemplazados), DriverStore (solo OEM antiguos sin uso), C:\\NVIDIA, C:\\AMD y NVIDIA\\Downloader. (Windows.old está disponible por separado en Modo Pro → Updates).",
     safe: "100% seguro: nunca borra drivers en uso ni la versión más reciente, nunca toca Puntos de Restauración y reinicia siempre los servicios de Windows Update. Requiere Administrador para WinSxS y DriverStore."
   },
@@ -253,7 +253,7 @@ async function checkForUpdates(silent = false) {
       const lbl = document.getElementById("appVersionLabel");
       if (lbl) lbl.textContent = info.current_version;
     }
-    if (info.update_available && info.download_url) {
+    if (info.update_available) {
       if (btn) {
         btn.classList.add("has-update");
         btn.textContent = `⬆️ Nueva ${info.latest_version}`;
@@ -276,7 +276,7 @@ async function checkForUpdates(silent = false) {
 }
 
 function handleUpdateClick() {
-  if (latestUpdateInfo && latestUpdateInfo.update_available && latestUpdateInfo.download_url) {
+  if (latestUpdateInfo && latestUpdateInfo.update_available) {
     openUpdateModal(latestUpdateInfo);
   } else {
     checkForUpdates(false);
@@ -289,6 +289,10 @@ function openUpdateModal(info) {
     `Versión actual: ${info.current_version} → Nueva: ${info.latest_version}` +
     (info.asset_size ? ` (${fmtBytes(info.asset_size)})` : "");
   document.getElementById("updModalNotes").textContent = info.notes || "Nueva versión estable disponible en GitHub.";
+  const installBtn = document.getElementById("btnInstallUpdate");
+  if (installBtn) {
+    installBtn.textContent = info.download_url ? "⬇️ Descargar e instalar" : "🌐 Abrir página de descarga";
+  }
   document.getElementById("updateModal").classList.remove("hidden");
 }
 
@@ -297,7 +301,11 @@ function closeUpdateModal() {
 }
 
 async function installAvailableUpdate() {
-  if (!latestUpdateInfo || !latestUpdateInfo.download_url) return;
+  if (!latestUpdateInfo) return;
+  if (!latestUpdateInfo.download_url) {
+    window.open(latestUpdateInfo.release_url || "https://github.com/GonzaCass/LapiCleaner/releases/latest", "_blank");
+    return;
+  }
   const btn = document.getElementById("btnInstallUpdate");
   btn.disabled = true; btn.textContent = "⏳ Descargando...";
   try {

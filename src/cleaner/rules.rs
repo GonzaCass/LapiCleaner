@@ -295,7 +295,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             description: "Ejecuta DISM /StartComponentCleanup /ResetBase para eliminar versiones reemplazadas de actualizaciones (puede liberar varios GB).".into(),
             category: "updates".into(),
             default_enabled: true,
-            warning: Some("Requiere Administrador. Tarda 1–3 min y consolida las actualizaciones ya instaladas.".into()),
+            warning: Some("Requiere Administrador. Puede demorar y consolida las actualizaciones ya instaladas.".into()),
             requires_admin: true,
             active_processes: vec![],
         },
