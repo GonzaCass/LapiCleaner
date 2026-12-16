@@ -8,13 +8,13 @@ Lightweight, portable Windows system cleaning, optimization, and maintenance uti
 
 ## Modes
 
-- **Easy Mode**: select what to include via checkboxes (*Windows Junk*, *Recycle Bin*, *Browser Cache*, *Apps & Games*, *Work & Office*, *Cookies & History*, *Registry*, and *Free RAM*), inspect **the exact list of files and sizes to be removed** before cleaning, and execute in one click.
+- **Easy Mode**: select what to include via checkboxes (*Windows Junk*, *Windows Updates*, *Recycle Bin*, *Browser Cache*, *Apps & Games*, *Work & Office*, *Cookies & History*, *Registry*, and *Free RAM*), inspect **the exact list of files and sizes to be removed** before cleaning, and execute in one click.
 - **Pro Mode**: unlocks the complete 10-tool maintenance suite.
 - **Built-in `?` technical guide**: every section and card includes a `?` button detailing the underlying Win32 APIs, target paths, registry keys, and safety guarantees.
 
 ## Features
 
-- **Deep Cleaner**: Windows temporary files, native Recycle Bin (`SHEmptyRecycleBinW`), BSOD/CrashDumps, thumbnail & icon caches, Windows logs (preserving `PFRO.log`), WER, DirectX Shader Cache, Windows Update/Delivery Optimization cache, browsers (Chrome, Edge, Brave, Firefox, Opera, Opera GX, Vivaldi) with **SQLite `VACUUM`** compaction, **work & office apps** (Microsoft Office, Classic/New Outlook, Classic/New Teams, Amazon WorkSpaces, WhatsApp Desktop, Slack, Zoom, OneDrive logs, Adobe, Notion, Telegram, Webex — preserving emails, chats, and sessions), apps/gaming caches (Discord, Spotify, Steam, Epic, NVIDIA/AMD shader cache, VS Code), and developer caches (npm, pip, NuGet).
+- **Deep Cleaner**: Windows temporary files, native Recycle Bin (`SHEmptyRecycleBinW`), BSOD/CrashDumps, thumbnail & icon caches, Windows logs (preserving `PFRO.log`), WER, DirectX Shader Cache, Windows Defender scan history/logs, Microsoft Store/Winget/WebView2 caches, **deep Windows Update cleanup** (service-aware `SoftwareDistribution\Download` & `DeliveryOptimization` pause/clean/restart, `DISM /StartComponentCleanup /ResetBase` for WinSxS, optional `Windows.old` / `$WINDOWS.~BT`, unused superseded OEM drivers via `pnputil`, extracted `C:\NVIDIA` & `C:\AMD` driver installers), browsers (Chrome, Edge, Brave, Firefox, Opera, Opera GX, Vivaldi) with **SQLite `VACUUM`** compaction, **work & office apps** (Microsoft Office, Classic/New Outlook, Classic/New Teams, Amazon WorkSpaces, WhatsApp Desktop, Slack, Zoom, OneDrive logs, Adobe, Notion, Telegram, Webex — preserving emails, chats, and sessions), apps/gaming caches (Discord, Spotify, Steam, Epic, NVIDIA/AMD shader cache, VS Code), and developer caches (npm, pip, NuGet, Yarn, pnpm, uv, Go).
 - **Registry Cleaner with automatic `.reg` backup**: scans 8 categories of orphaned references and exports a `.reg` backup before applying changes, with 1-click restore.
 - **RAM, Processes & Power Plans**: trims background process working sets (`EmptyWorkingSet`) without closing running applications, process monitor, Windows Power Plan switcher (`powercfg`), and native maintenance utilities (Flush DNS, Winsock Reset, DISM, WinSxS cleanup, Winget).
 - **Virtual Memory (Paging) & Hibernation**: inspect and configure `pagefile.sys`, toggle hibernation (`hiberfil.sys`), control Windows Memory Compression, and toggle `ClearPageFileAtShutdown`.
@@ -27,7 +27,7 @@ Lightweight, portable Windows system cleaning, optimization, and maintenance uti
 
 ## Download
 
-Download the portable binary `LapiCleaner-v1.2.0-windows-x64.exe` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
+Download the portable binary `LapiCleaner-v1.3.0-windows-x64.exe` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
 
 - **Requirements**: Windows 10 / 11 (x64) with WebView2 (pre-installed on Windows).
 - For elevated operations (Paging, TRIM/Defrag, HKLM Registry, Services), use the in-app **Administrator Mode** button.

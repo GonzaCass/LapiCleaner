@@ -69,9 +69,15 @@ const TECH_HELP = {
   },
   card_windows_junk: {
     title: "Basura de Windows",
-    tech: "Recorre directorios temporales y cachés del sistema operativo, elimina logs viejos, informes de errores (WER), volcados BSOD (.dmp), caché de miniaturas y shaders DirectX, y vacía la tabla DNS (ipconfig /flushdns).",
-    targets: "%TEMP%, C:\\Windows\\Temp, CrashDumps, MiniDump, C:\\Windows\\Logs (preserva PFRO.log), WER, D3DSCache, thumbcache_*.db y SoftwareDistribution\\Download.",
-    safe: "No borra archivos de sistema activos ni tu carpeta de Descargas/Documentos. Windows regenera automáticamente las miniaturas y shaders que vuelva a necesitar."
+    tech: "Limpia directorios temporales, logs de sistema, informes de errores (WER), volcados BSOD (.dmp), caché de miniaturas, shaders DirectX, historial/logs de Windows Defender, caché de Microsoft Store/Winget/WebView2 y tabla DNS.",
+    targets: "%TEMP%, C:\\Windows\\Temp, CrashDumps, C:\\Windows\\Logs (preserva PFRO.log), WER, D3DSCache, thumbcache_*.db, Defender\\Scans\\History, WindowsStore\\LocalCache y Temp\\WinGet.",
+    safe: "No borra archivos de sistema activos, cuarentena/firmas de Defender, puntos de restauración ni tus documentos."
+  },
+  card_win_updates: {
+    title: "Actualizaciones de Windows (Profundo)",
+    tech: "1) Pausa brevemente wuauserv/bits/dosvc, borra SoftwareDistribution\\Download, PostRebootEventCache, DeliveryOptimization y USOShared\\Logs, y reinicia los servicios. 2) Ejecuta DISM /StartComponentCleanup /ResetBase sobre WinSxS. 3) Limpia versiones viejas duplicadas de drivers en DriverStore con pnputil (sin /force). 4) Limpia carpetas descomprimidas C:\\NVIDIA y C:\\AMD.",
+    targets: "SoftwareDistribution\\Download, DeliveryOptimization\\Cache, WinSxS (paquetes reemplazados), DriverStore (solo OEM antiguos sin uso), C:\\NVIDIA, C:\\AMD y NVIDIA\\Downloader. (Windows.old está disponible por separado en Modo Pro → Updates).",
+    safe: "100% seguro: nunca borra drivers en uso ni la versión más reciente, nunca toca Puntos de Restauración y reinicia siempre los servicios de Windows Update. Requiere Administrador para WinSxS y DriverStore."
   },
   card_recycle_bin: {
     title: "Papelera de Reciclaje",
@@ -419,6 +425,7 @@ let sparkleTimer = null;
 function getEasyOptions() {
   return {
     windows_junk: document.getElementById("opt_windows_junk").checked,
+    win_updates: document.getElementById("opt_win_updates").checked,
     recycle_bin: document.getElementById("opt_recycle_bin").checked,
     browser_cache: document.getElementById("opt_browser_cache").checked,
     browser_privacy: document.getElementById("opt_browser_privacy").checked,
@@ -436,7 +443,7 @@ function syncEasyCard(checkbox) {
 
 function easyPreset(mode) {
   const defaults = {
-    windows_junk: true, recycle_bin: true, browser_cache: true,
+    windows_junk: true, win_updates: true, recycle_bin: true, browser_cache: true,
     apps_gaming: true, work_apps: true, browser_privacy: false, registry: true, ram_optimize: true,
   };
   Object.keys(defaults).forEach(k => {
@@ -539,7 +546,7 @@ async function runEasyScan() {
       r.total_bytes > 0 ? `✨ Limpiar ${fmtBytes(r.total_bytes)}` : "✨ Limpiar Ahora";
 
     // Update each easy card badge
-    ["windows_junk", "recycle_bin", "browser_cache", "browser_privacy", "apps_gaming", "work_apps", "registry"].forEach(k => {
+    ["windows_junk", "win_updates", "recycle_bin", "browser_cache", "browser_privacy", "apps_gaming", "work_apps", "registry"].forEach(k => {
       const el = document.getElementById("found_" + k);
       if (el) el.textContent = options[k] ? "0 B" : "Desmarcado";
     });
@@ -632,7 +639,7 @@ async function runEasyClean() {
 }
 
 // ==================== PRO DEEP CLEANER ====================
-const CAT_COLORS = { windows: "#00e5ff", browsers: "#38bdf8", work: "#60a5fa", apps: "#a855f7", dev: "#f59e0b" };
+const CAT_COLORS = { windows: "#00e5ff", updates: "#2dd4bf", browsers: "#38bdf8", work: "#60a5fa", apps: "#a855f7", dev: "#f59e0b" };
 let allCleanerRules = [];
 let selectedCleanerIds = new Set();
 let cleanerScanMap = new Map();

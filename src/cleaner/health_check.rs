@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Deserialize)]
 pub struct EasyModeOptions {
     pub windows_junk: bool,
+    #[serde(default)]
+    pub win_updates: bool,
     pub recycle_bin: bool,
     pub browser_cache: bool,
     pub browser_privacy: bool,
@@ -56,11 +58,24 @@ fn rule_ids_for_options(opts: &EasyModeOptions) -> Vec<(&'static str, &'static s
             .filter(|r| {
                 r.category == "windows"
                     && r.id != "win.recycle_bin"
-                    && (r.default_enabled || r.id == "win.d3d_shader" || r.id == "win.delivery_opt")
+                    && (r.default_enabled || r.id == "win.d3d_shader")
             })
             .map(|r| r.id.clone())
             .collect();
-        groups.push(("windows_junk", "Temporales, Logs y Caché de Windows", ids));
+        groups.push(("windows_junk", "Temporales, Logs, Defender, Store y Caché de Windows", ids));
+    }
+
+    if opts.win_updates {
+        let ids: Vec<String> = all
+            .iter()
+            .filter(|r| r.category == "updates" && r.default_enabled)
+            .map(|r| r.id.clone())
+            .collect();
+        groups.push((
+            "win_updates",
+            "Actualizaciones de Windows (SoftwareDistribution, WinSxS, Drivers viejos, C:\\NVIDIA/AMD)",
+            ids,
+        ));
     }
 
     if opts.recycle_bin {

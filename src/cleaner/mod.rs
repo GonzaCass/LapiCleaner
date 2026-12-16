@@ -207,6 +207,47 @@ pub fn scan_rules(rule_ids: &[String]) -> CleanerScanSummary {
                             bytes: 0,
                         });
                     }
+                    SpecialAction::CleanWindowsUpdateCache => {
+                        let (f, b) = actions::estimate_windows_update_cache();
+                        files_found += f;
+                        bytes_found += b;
+                        if f > 0 || b > 0 {
+                            top_samples.push(SampleFileItem {
+                                path: "C:\\Windows\\SoftwareDistribution\\Download + DeliveryOptimization + USOShared".into(),
+                                bytes: b,
+                            });
+                        }
+                    }
+                    SpecialAction::CleanWinSxS => {
+                        let (f, b) = actions::estimate_winsxs_temp();
+                        files_found += f;
+                        bytes_found += b;
+                        top_samples.push(SampleFileItem {
+                            path: "DISM /Online /Cleanup-Image /StartComponentCleanup /ResetBase (WinSxS)".into(),
+                            bytes: b,
+                        });
+                    }
+                    SpecialAction::CleanWindowsOld => {
+                        let (f, b) = actions::estimate_windows_old();
+                        files_found += f;
+                        bytes_found += b;
+                        if f > 0 || b > 0 {
+                            top_samples.push(SampleFileItem {
+                                path: "C:\\Windows.old / C:\\$WINDOWS.~BT / C:\\$Windows.~WS".into(),
+                                bytes: b,
+                            });
+                        }
+                    }
+                    SpecialAction::CleanOldDrivers => {
+                        let list = actions::list_obsolete_oem_drivers();
+                        files_found += list.len() as u64;
+                        for (inf, label) in list.into_iter().take(15) {
+                            top_samples.push(SampleFileItem {
+                                path: format!("Driver antiguo sin uso: {} ({})", label, inf),
+                                bytes: 0,
+                            });
+                        }
+                    }
                 }
             }
 
@@ -348,6 +389,53 @@ where
                     if let Ok(c) = actions::clean_windows_event_logs() {
                         rule_deleted += c;
                         details.push(format!("{} registros de eventos limpiados.", c));
+                    }
+                }
+                SpecialAction::CleanWindowsUpdateCache => {
+                    let (d, f, note) = actions::clean_windows_update_cache();
+                    rule_deleted += d;
+                    rule_freed += f;
+                    details.push(note);
+                }
+                SpecialAction::CleanWinSxS => {
+                    on_progress(pct, "Optimizando WinSxS con DISM (puede tardar 1-2 min)...");
+                    match actions::clean_winsxs_components() {
+                        Ok(msg) => {
+                            rule_deleted += 1;
+                            details.push(msg);
+                        }
+                        Err(err) => {
+                            details.push(format!("WinSxS omitido: {}", err));
+                        }
+                    }
+                }
+                SpecialAction::CleanWindowsOld => {
+                    on_progress(pct, "Eliminando instalaciones anteriores (Windows.old)...");
+                    match actions::clean_windows_old() {
+                        Ok((d, f, msg)) => {
+                            rule_deleted += d;
+                            rule_freed += f;
+                            if d > 0 || f > 0 {
+                                details.push(msg);
+                            }
+                        }
+                        Err(err) => {
+                            details.push(format!("Windows.old omitido: {}", err));
+                        }
+                    }
+                }
+                SpecialAction::CleanOldDrivers => {
+                    on_progress(pct, "Limpiando drivers obsoletos en DriverStore...");
+                    match actions::clean_obsolete_oem_drivers() {
+                        Ok((d, msg)) => {
+                            rule_deleted += d;
+                            if d > 0 {
+                                details.push(msg);
+                            }
+                        }
+                        Err(err) => {
+                            details.push(format!("DriverStore omitido: {}", err));
+                        }
                     }
                 }
             }

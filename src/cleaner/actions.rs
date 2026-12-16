@@ -194,3 +194,278 @@ pub fn clean_windows_event_logs() -> Result<u64, String> {
     }
     Ok(cleared)
 }
+
+fn dir_stats(root: &Path) -> (u64, u64) {
+    if !root.exists() {
+        return (0, 0);
+    }
+    let mut files = 0u64;
+    let mut bytes = 0u64;
+    for entry in WalkDir::new(root).into_iter().filter_map(|e| e.ok()) {
+        if entry.file_type().is_file() {
+            if let Ok(m) = entry.metadata() {
+                files += 1;
+                bytes += m.len();
+            }
+        }
+    }
+    (files, bytes)
+}
+
+fn clear_dir_contents(root: &Path) -> (u64, u64) {
+    if !root.exists() {
+        return (0, 0);
+    }
+    let mut deleted = 0u64;
+    let mut freed = 0u64;
+    // Delete files first, then empty subdirs bottom-up
+    for entry in WalkDir::new(root)
+        .contents_first(true)
+        .min_depth(1)
+        .into_iter()
+        .filter_map(|e| e.ok())
+    {
+        let p = entry.path();
+        if entry.file_type().is_file() {
+            let sz = entry.metadata().map(|m| m.len()).unwrap_or(0);
+            if std::fs::remove_file(p).is_ok() {
+                deleted += 1;
+                freed += sz;
+            }
+        } else if entry.file_type().is_dir() {
+            let _ = std::fs::remove_dir(p);
+        }
+    }
+    (deleted, freed)
+}
+
+const WU_DIRS: &[&str] = &[
+    "%WINDIR%\\SoftwareDistribution\\Download",
+    "%WINDIR%\\SoftwareDistribution\\PostRebootEventCache.V2",
+    "%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache",
+    "%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Logs",
+    "%PROGRAMDATA%\\USOShared\\Logs",
+];
+
+pub fn estimate_windows_update_cache() -> (u64, u64) {
+    let mut files = 0u64;
+    let mut bytes = 0u64;
+    for raw in WU_DIRS {
+        let expanded = expand_env_vars(raw);
+        let (f, b) = dir_stats(Path::new(&expanded));
+        files += f;
+        bytes += b;
+    }
+    (files, bytes)
+}
+
+/// Safely stops wuauserv/bits/dosvc (if elevated), cleans Windows Update download & Delivery Optimization caches,
+/// and ALWAYS restarts the services afterwards.
+pub fn clean_windows_update_cache() -> (u64, u64, String) {
+    let elevated = crate::win_util::is_elevated();
+    let services = ["wuauserv", "bits", "dosvc"];
+    if elevated {
+        for svc in services {
+            let _ = run_hidden("net.exe", &["stop", svc, "/y"]);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(400));
+    }
+
+    let mut deleted = 0u64;
+    let mut freed = 0u64;
+    for raw in WU_DIRS {
+        let expanded = expand_env_vars(raw);
+        let (d, f) = clear_dir_contents(Path::new(&expanded));
+        deleted += d;
+        freed += f;
+    }
+
+    if elevated {
+        for svc in ["bits", "wuauserv", "dosvc"] {
+            let _ = run_hidden("net.exe", &["start", svc]);
+        }
+    }
+
+    let note = if elevated {
+        format!(
+            "Caché de Windows Update limpiada ({} archivos, {:.1} MB; servicios reiniciados).",
+            deleted,
+            freed as f64 / (1024.0 * 1024.0)
+        )
+    } else {
+        format!(
+            "Caché de Windows Update limpiada parcialmente ({} archivos; ejecutá como Admin para detener wuauserv y limpiar todo).",
+            deleted
+        )
+    };
+    (deleted, freed, note)
+}
+
+pub fn estimate_winsxs_temp() -> (u64, u64) {
+    let p = expand_env_vars("%WINDIR%\\WinSxS\\Temp");
+    let (f, b) = dir_stats(Path::new(&p));
+    (f.max(1), b)
+}
+
+/// Runs official Microsoft DISM component store cleanup (/StartComponentCleanup /ResetBase)
+pub fn clean_winsxs_components() -> Result<String, String> {
+    if !crate::win_util::is_elevated() {
+        return Err("WinSxS requiere ejecutar LapiCleaner como Administrador.".into());
+    }
+    let (code, stdout, stderr) = run_hidden(
+        "dism.exe",
+        &[
+            "/Online",
+            "/Cleanup-Image",
+            "/StartComponentCleanup",
+            "/ResetBase",
+        ],
+    )?;
+    if code == 0 {
+        Ok("Almacén de componentes WinSxS optimizado (/StartComponentCleanup /ResetBase).".into())
+    } else {
+        // Fallback without /ResetBase in case a pending reboot blocks ResetBase
+        let (code2, _, _) = run_hidden(
+            "dism.exe",
+            &["/Online", "/Cleanup-Image", "/StartComponentCleanup"],
+        )?;
+        if code2 == 0 {
+            Ok("Almacén WinSxS limpiado (/StartComponentCleanup).".into())
+        } else {
+            let msg = if !stderr.is_empty() { stderr } else { stdout };
+            Err(format!("DISM WinSxS falló (código {}): {}", code, msg))
+        }
+    }
+}
+
+const WIN_OLD_DIRS: &[&str] = &[
+    "C:\\Windows.old",
+    "C:\\$WINDOWS.~BT",
+    "C:\\$Windows.~WS",
+    "C:\\ESD\\Windows",
+];
+
+pub fn estimate_windows_old() -> (u64, u64) {
+    let mut files = 0u64;
+    let mut bytes = 0u64;
+    for raw in WIN_OLD_DIRS {
+        let p = Path::new(raw);
+        if p.exists() {
+            let (f, b) = dir_stats(p);
+            files += f;
+            bytes += b;
+        }
+    }
+    (files, bytes)
+}
+
+pub fn clean_windows_old() -> Result<(u64, u64, String), String> {
+    let (est_files, est_bytes) = estimate_windows_old();
+    if est_files == 0 && est_bytes == 0 {
+        return Ok((0, 0, "No se encontraron instalaciones anteriores (Windows.old).".into()));
+    }
+    if !crate::win_util::is_elevated() {
+        return Err("Eliminar Windows.old / $WINDOWS.~BT requiere ejecutar como Administrador.".into());
+    }
+
+    let mut removed_any = false;
+    for raw in WIN_OLD_DIRS {
+        let p = Path::new(raw);
+        if !p.exists() {
+            continue;
+        }
+        // Take ownership and remove safely using built-in Windows tools
+        let _ = run_hidden("takeown.exe", &["/F", raw, "/A", "/R", "/D", "Y"]);
+        let _ = run_hidden("icacls.exe", &[raw, "/grant", "Administrators:F", "/T", "/C", "/Q"]);
+        let _ = run_hidden("cmd.exe", &["/C", "rmdir", "/S", "/Q", raw]);
+        if !p.exists() {
+            removed_any = true;
+        }
+    }
+
+    let (rem_files, rem_bytes) = estimate_windows_old();
+    let del_files = est_files.saturating_sub(rem_files);
+    let freed_bytes = est_bytes.saturating_sub(rem_bytes);
+    if removed_any || freed_bytes > 0 {
+        Ok((
+            del_files,
+            freed_bytes,
+            format!(
+                "Instalaciones anteriores de Windows eliminadas ({:.2} GB liberados).",
+                freed_bytes as f64 / (1024.0 * 1024.0 * 1024.0)
+            ),
+        ))
+    } else {
+        Err("No se pudo eliminar Windows.old (algunos archivos siguen protegidos por TrustedInstaller).".into())
+    }
+}
+
+/// Finds superseded, unused third-party OEM drivers in DriverStore (never active or newest versions).
+pub fn list_obsolete_oem_drivers() -> Vec<(String, String)> {
+    let script = r#"
+$active = @{}
+Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.InfName) { $active[$_.InfName.ToLower()] = $true }
+}
+$all = Get-WindowsDriver -Online -ErrorAction SilentlyContinue
+if (-not $all) { '[]'; exit 0 }
+$obsolete = @()
+$groups = $all | Group-Object OriginalFileName, ProviderName, ClassName
+foreach ($g in $groups) {
+    if ($g.Count -le 1) { continue }
+    $sorted = $g.Group | Sort-Object { try { [version]$_.Version } catch { [version]'0.0.0.0' } }, Date -Descending
+    # Always keep index 0 (newest version) and any driver currently active on a device
+    for ($i = 1; $i -lt $sorted.Count; $i++) {
+        $drv = $sorted[$i]
+        $inf = $drv.Driver
+        if ($inf -and -not $active.ContainsKey($inf.ToLower())) {
+            $obsolete += [PSCustomObject]@{ Inf = $inf; Label = "$($drv.ProviderName) - $($drv.ClassName) ($($drv.Version))" }
+        }
+    }
+}
+$obsolete | ConvertTo-Json -Compress
+"#;
+    let Ok((0, out, _)) = crate::win_util::run_powershell(script) else {
+        return Vec::new();
+    };
+    let Ok(val) = serde_json::from_str::<serde_json::Value>(&out) else {
+        return Vec::new();
+    };
+    let arr = match val {
+        serde_json::Value::Array(a) => a,
+        other if other.is_object() => vec![other],
+        _ => vec![],
+    };
+    arr.into_iter()
+        .filter_map(|v| {
+            let inf = v.get("Inf")?.as_str()?.to_string();
+            let label = v.get("Label").and_then(|s| s.as_str()).unwrap_or(&inf).to_string();
+            Some((inf, label))
+        })
+        .collect()
+}
+
+/// Deletes superseded unused OEM drivers via `pnputil /delete-driver oemXX.inf` (WITHOUT /force for maximum safety!)
+pub fn clean_obsolete_oem_drivers() -> Result<(u64, String), String> {
+    if !crate::win_util::is_elevated() {
+        return Err("Limpiar drivers antiguos de DriverStore requiere Administrador.".into());
+    }
+    let list = list_obsolete_oem_drivers();
+    if list.is_empty() {
+        return Ok((0, "DriverStore limpio: no se encontraron drivers antiguos duplicados.".into()));
+    }
+    let mut removed = 0u64;
+    for (inf, _) in &list {
+        // Deliberately NO /force flag so Windows kernel refuses to remove any driver still referenced
+        if let Ok((0, _, _)) = run_hidden("pnputil.exe", &["/delete-driver", inf]) {
+            removed += 1;
+        }
+    }
+    Ok((
+        removed,
+        format!(
+            "DriverStore: {} paquete(s) de drivers antiguos eliminados sin afectar dispositivos activos.",
+            removed
+        ),
+    ))
+}

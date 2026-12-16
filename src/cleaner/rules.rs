@@ -29,6 +29,10 @@ pub enum SpecialAction {
     CleanExplorerMru,
     CompactBrowserSqlite(Vec<String>),
     CleanWindowsEventLogs,
+    CleanWindowsUpdateCache,
+    CleanWinSxS,
+    CleanWindowsOld,
+    CleanOldDrivers,
 }
 
 #[derive(Debug, Clone)]
@@ -264,16 +268,117 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
     rules.push(CleanerRule {
         meta: CleanerRuleMeta {
             id: "win.delivery_opt".into(),
-            name: "Caché de Windows Update / Delivery Optimization".into(),
-            description: "Limpia descargas residuales de actualizaciones de Windows y caché P2P.".into(),
+            name: "Caché de Windows Update y Delivery Optimization".into(),
+            description: "Pausa brevemente wuauserv/bits/dosvc, borra descargas residuales de Windows Update y caché P2P, y reinicia los servicios.".into(),
+            category: "updates".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![],
+        special_action: Some(SpecialAction::CleanWindowsUpdateCache),
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.winsxs".into(),
+            name: "Componentes Antiguos de Windows Update (WinSxS)".into(),
+            description: "Ejecuta DISM /StartComponentCleanup /ResetBase para eliminar versiones reemplazadas de actualizaciones (puede liberar varios GB).".into(),
+            category: "updates".into(),
+            default_enabled: true,
+            warning: Some("Requiere Administrador. Tarda 1–3 min y consolida las actualizaciones ya instaladas.".into()),
+            active_processes: vec![],
+        },
+        file_targets: vec![],
+        special_action: Some(SpecialAction::CleanWinSxS),
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.windows_old".into(),
+            name: "Instalaciones Anteriores de Windows (Windows.old / $WINDOWS.~BT)".into(),
+            description: "Elimina respaldos gigantes de actualizaciones mayores de Windows (suele liberar 10–30 GB si existe).".into(),
+            category: "updates".into(),
+            default_enabled: false,
+            warning: Some("Requiere Administrador. Después no podrás revertir a la versión anterior de Windows.".into()),
+            active_processes: vec![],
+        },
+        file_targets: vec![],
+        special_action: Some(SpecialAction::CleanWindowsOld),
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.old_drivers".into(),
+            name: "Drivers Antiguos Duplicados en DriverStore".into(),
+            description: "Elimina versiones viejas de drivers (NVIDIA/AMD/Intel/etc.) que Windows Update dejó acumuladas y ya no usa ningún dispositivo.".into(),
+            category: "updates".into(),
+            default_enabled: true,
+            warning: Some("Requiere Administrador. Nunca borra drivers activos ni la versión más reciente.".into()),
+            active_processes: vec![],
+        },
+        file_targets: vec![],
+        special_action: Some(SpecialAction::CleanOldDrivers),
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.driver_extracts".into(),
+            name: "Instaladores Descomprimidos de Drivers (C:\\NVIDIA y C:\\AMD)".into(),
+            description: "Limpia carpetas de descompresión temporal de instaladores NVIDIA/AMD/Downloader que quedan ocupando varios GB.".into(),
+            category: "updates".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("C:\\NVIDIA", &["*"], true),
+            ft("C:\\AMD", &["*"], true),
+            ft("C:\\Intel\\Logs", &["*.log", "*.txt"], true),
+            ft("%PROGRAMDATA%\\NVIDIA Corporation\\Downloader", &["*"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.defender_cache".into(),
+            name: "Windows Defender - Historial de Escaneos y Logs".into(),
+            description: "Elimina logs viejos y archivos de historial de escaneo de Defender (no toca firmas ni cuarentena).".into(),
             category: "windows".into(),
             default_enabled: true,
             warning: None,
             active_processes: vec![],
         },
         file_targets: vec![
-            ft("%WINDIR%\\SoftwareDistribution\\Download", &["*"], true),
-            ft("%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache", &["*"], true),
+            ft("%PROGRAMDATA%\\Microsoft\\Windows Defender\\Scans\\History\\Results\\Quick", &["*"], true),
+            ft("%PROGRAMDATA%\\Microsoft\\Windows Defender\\Scans\\History\\Results\\Resource", &["*"], true),
+            ft("%PROGRAMDATA%\\Microsoft\\Windows Defender\\Support", &["*.log", "*.cab", "*.txt"], true),
+            ft("%PROGRAMDATA%\\Microsoft\\Windows Defender\\Network Inspection System\\Support", &["*.log"], true),
+        ],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "win.store_winget".into(),
+            name: "Microsoft Store, WebView2 y Caché de Winget".into(),
+            description: "Limpia caché de descargas de Microsoft Store, temporales de Winget y WebView2 compartido.".into(),
+            category: "windows".into(),
+            default_enabled: true,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Packages\\Microsoft.WindowsStore_8wekyb3d8bbwe\\LocalCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\Microsoft.WindowsStore_8wekyb3d8bbwe\\AC\\INetCache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\Microsoft.WindowsStore_8wekyb3d8bbwe\\TempState", &["*"], true),
+            ft("%LOCALAPPDATA%\\Temp\\WinGet", &["*"], true),
+            ft("%LOCALAPPDATA%\\Packages\\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\\LocalState\\DiagOutputDir", &["*.log"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\EdgeWebView\\User Data\\Default\\Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\EdgeWebView\\User Data\\Default\\Code Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\Microsoft\\EdgeWebView\\User Data\\Default\\GPUCache", &["*"], true),
+            ft("%WINDIR%\\Downloaded Program Files", &["*"], true),
         ],
         special_action: None,
     });
@@ -883,6 +988,25 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             active_processes: vec![],
         },
         file_targets: vec![ft("%LOCALAPPDATA%\\NuGet\\v3-cache", &["*"], true)],
+        special_action: None,
+    });
+
+    rules.push(CleanerRule {
+        meta: CleanerRuleMeta {
+            id: "dev.yarn_pnpm_uv".into(),
+            name: "Yarn / pnpm / uv / Go Build Cache".into(),
+            description: "Elimina cachés de compilación y descargas de Yarn, pnpm, uv (Python) y Go.".into(),
+            category: "dev".into(),
+            default_enabled: false,
+            warning: None,
+            active_processes: vec![],
+        },
+        file_targets: vec![
+            ft("%LOCALAPPDATA%\\Yarn\\Cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\pnpm-cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\uv\\cache", &["*"], true),
+            ft("%LOCALAPPDATA%\\go-build", &["*"], true),
+        ],
         special_action: None,
     });
 

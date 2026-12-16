@@ -8,13 +8,13 @@ Herramienta liviana y portable de limpieza, optimización y mantenimiento para W
 
 ## Modos de uso
 
-- **Modo Fácil**: seleccionar con casillas qué incluir (*Basura de Windows*, *Papelera*, *Caché de Navegadores*, *Apps y Juegos*, *Trabajo y Oficina*, *Cookies e Historial*, *Registro* y *Liberar RAM*), revisar **exactamente qué archivos y tamaños se van a eliminar** antes de confirmar y limpiar en un clic.
+- **Modo Fácil**: seleccionar con casillas qué incluir (*Basura de Windows*, *Updates Windows*, *Papelera*, *Caché de Navegadores*, *Apps y Juegos*, *Trabajo y Oficina*, *Cookies e Historial*, *Registro* y *Liberar RAM*), revisar **exactamente qué archivos y tamaños se van a eliminar** antes de confirmar y limpiar en un clic.
 - **Modo Pro**: habilita el conjunto completo de 10 herramientas avanzadas.
 - **Guía técnica `?` integrada**: cada sección y tarjeta incluye un botón `?` que detalla las APIs de Windows, rutas, claves de registro y garantías de seguridad.
 
 ## Funciones incluidas
 
-- **Limpieza Profunda**: archivos temporales de Windows, Papelera nativa (`SHEmptyRecycleBinW`), volcados BSOD/CrashDumps, caché de miniaturas e iconos, logs de Windows (preservando `PFRO.log`), WER, DirectX Shader Cache, caché de Windows Update/Delivery Optimization, navegadores (Chrome, Edge, Brave, Firefox, Opera, Opera GX, Vivaldi) con compactación **SQLite `VACUUM`**, **programas de trabajo y oficina** (Microsoft Office, Outlook clásico/nuevo, Teams clásico/nuevo, Amazon WorkSpaces, WhatsApp Desktop, Slack, Zoom, logs de OneDrive, Adobe, Notion, Telegram y Webex — sin tocar correos, chats ni sesiones), cachés de apps/juegos (Discord, Spotify, Steam, Epic, shaders NVIDIA/AMD, VS Code) y cachés de desarrollo (npm, pip, NuGet).
+- **Limpieza Profunda**: archivos temporales de Windows, Papelera nativa (`SHEmptyRecycleBinW`), volcados BSOD/CrashDumps, caché de miniaturas e iconos, logs de Windows (preservando `PFRO.log`), WER, DirectX Shader Cache, historial/logs de Windows Defender, caché de Microsoft Store/Winget/WebView2, **limpieza profunda de Windows Update** (pausa/limpieza/reinicio seguro de `wuauserv`/`bits`/`dosvc` para `SoftwareDistribution\Download` y `DeliveryOptimization`, `DISM /StartComponentCleanup /ResetBase` sobre WinSxS, `Windows.old` / `$WINDOWS.~BT` opcional, drivers OEM antiguos sin uso vía `pnputil` y carpetas descomprimidas `C:\NVIDIA` y `C:\AMD`), navegadores (Chrome, Edge, Brave, Firefox, Opera, Opera GX, Vivaldi) con compactación **SQLite `VACUUM`**, **programas de trabajo y oficina** (Microsoft Office, Outlook clásico/nuevo, Teams clásico/nuevo, Amazon WorkSpaces, WhatsApp Desktop, Slack, Zoom, logs de OneDrive, Adobe, Notion, Telegram y Webex — sin tocar correos, chats ni sesiones), cachés de apps/juegos (Discord, Spotify, Steam, Epic, shaders NVIDIA/AMD, VS Code) y cachés de desarrollo (npm, pip, NuGet, Yarn, pnpm, uv y Go).
 - **Limpiador de Registro con respaldo `.reg` automático**: escanea 8 categorías de referencias huérfanas y genera un archivo `.reg` de respaldo antes de modificar claves, con restauración en un clic.
 - **RAM, Procesos y Energía**: recorte de Working Set (`EmptyWorkingSet`) sin cerrar aplicaciones activas, monitor de procesos, cambio de planes de energía (`powercfg`) y utilidades nativas (Flush DNS, Reset Winsock, DISM, limpieza WinSxS y Winget).
 - **Paginación y Memoria Virtual**: inspección y ajuste de `pagefile.sys`, control de hibernación (`hiberfil.sys`), compresión de memoria y limpieza de pagefile al apagar.
@@ -27,7 +27,7 @@ Herramienta liviana y portable de limpieza, optimización y mantenimiento para W
 
 ## Descarga
 
-Descargar el ejecutable portable `LapiCleaner-v1.2.0-windows-x64.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
+Descargar el ejecutable portable `LapiCleaner-v1.3.0-windows-x64.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
 
 - **Requisitos**: Windows 10 / 11 (x64) con WebView2 (incluido por defecto en Windows).
 - Para funciones administrativas (Paginación, TRIM/Desfrag, Registro HKLM, Servicios), utilizar el botón **Modo Administrador** dentro de la aplicación.
