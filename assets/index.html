@@ -44,7 +44,7 @@
         </div>
         <div>
           <div class="brand-name">LapiCleaner</div>
-          <div class="brand-sub" id="appVersionLabel">v1.3.0</div>
+          <div class="brand-sub" id="appVersionLabel">v1.3.1</div>
         </div>
       </div>
 
@@ -177,6 +177,17 @@
       </header>
 
       <div class="views-container">
+        <!-- Non-Admin Recommendation Banner -->
+        <div id="adminRecommendBanner" class="admin-banner hidden">
+          <div class="admin-banner-copy">
+            <strong>🔑 Recomendado: ejecutar como Administrador</strong>
+            <span>Sin permisos de Administrador, Windows bloquea la limpieza de WinSxS, DriverStore, caché de Windows Update, C:\Windows\Temp y claves HKLM del Registro. Las tarjetas afectadas aparecen marcadas con 🔒.</span>
+          </div>
+          <div class="action-btns">
+            <button class="btn btn-amber" onclick="elevateAdmin()">🔑 Reiniciar como Admin</button>
+            <button class="btn-sm" title="Ocultar aviso" onclick="dismissAdminBanner()">✕</button>
+          </div>
+        </div>
 
         <!-- ======================================================= -->
         <!-- VIEW: EASY MODE / QUICK CLEAN                           -->
@@ -257,6 +268,7 @@
               </div>
               <div class="ec-title">Basura de Windows</div>
               <div class="ec-tag">Temp • Logs • Store • Defender</div>
+              <div class="ec-admin-pill hidden" data-admin-note="partial" title="Sin Admin se omiten C:\Windows\Temp, logs protegidos y Defender">🔒 Parcial sin Admin</div>
               <div class="ec-found" id="found_windows_junk">Sin analizar</div>
             </label>
 
@@ -270,6 +282,7 @@
               </div>
               <div class="ec-title">Updates Windows</div>
               <div class="ec-tag">WinSxS • Drivers • Caché WU</div>
+              <div class="ec-admin-pill hidden" data-admin-note="full" title="Sin Admin se omiten WinSxS (DISM), DriverStore y pausa de Windows Update">🔒 Requiere Admin</div>
               <div class="ec-found" id="found_win_updates">Sin analizar</div>
             </label>
 
@@ -348,6 +361,7 @@
               </div>
               <div class="ec-title">Registro</div>
               <div class="ec-tag">Con backup .reg</div>
+              <div class="ec-admin-pill hidden" data-admin-note="partial" title="Sin Admin solo limpia HKCU; claves de sistema HKLM se omiten">🔒 Parcial sin Admin</div>
               <div class="ec-found" id="found_registry">Sin analizar</div>
             </label>
 

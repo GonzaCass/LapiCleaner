@@ -26,6 +26,7 @@ pub struct EasyGroupPreview {
     pub rule_ids: Vec<String>,
     pub samples: Vec<SampleFileItem>,
     pub running_warnings: Vec<String>,
+    pub admin_limited_items: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -35,6 +36,7 @@ pub struct EasyScanReport {
     pub total_bytes: u64,
     pub registry_issues: usize,
     pub duration_ms: u64,
+    pub is_admin: bool,
     pub groups: Vec<EasyGroupPreview>,
 }
 
@@ -42,8 +44,11 @@ pub struct EasyScanReport {
 pub struct EasyCleanResult {
     pub deleted_files: u64,
     pub freed_bytes: u64,
+    pub skipped_locked: u64,
     pub registry_fixed: usize,
+    pub registry_failed: usize,
     pub ram_freed_mb: f64,
+    pub is_admin: bool,
     pub new_score: u8,
     pub summary_lines: Vec<String>,
 }
@@ -145,16 +150,21 @@ pub fn run_easy_scan(opts: &EasyModeOptions) -> EasyScanReport {
         scan_rules(&all_ids)
     };
 
+    let elevated = crate::win_util::is_elevated();
     let mut groups_out = Vec::new();
     for (key, label, ids) in grouped {
         let mut files = 0u64;
         let mut bytes = 0u64;
         let mut samples: Vec<SampleFileItem> = Vec::new();
         let mut warnings: Vec<String> = Vec::new();
+        let mut admin_limited: Vec<String> = Vec::new();
 
         for r in scan.results.iter().filter(|r| ids.contains(&r.id)) {
             files += r.files_found;
             bytes += r.bytes_found;
+            if !elevated && r.requires_admin {
+                admin_limited.push(r.name.clone());
+            }
             for s in &r.sample_items {
                 samples.push(s.clone());
             }
@@ -175,6 +185,7 @@ pub fn run_easy_scan(opts: &EasyModeOptions) -> EasyScanReport {
             rule_ids: ids,
             samples,
             running_warnings: warnings,
+            admin_limited_items: admin_limited,
         });
     }
 
@@ -182,6 +193,12 @@ pub fn run_easy_scan(opts: &EasyModeOptions) -> EasyScanReport {
     if opts.registry {
         let issues = registry::scan_registry(&[]);
         registry_issues = issues.len();
+        let hklm_count = issues.iter().filter(|i| i.hive == "HKLM").count();
+        let admin_limited = if !elevated && hklm_count > 0 {
+            vec![format!("{} clave(s) de sistema (HKLM) requieren Administrador", hklm_count)]
+        } else {
+            vec![]
+        };
         let samples = issues
             .iter()
             .take(15)
@@ -198,6 +215,7 @@ pub fn run_easy_scan(opts: &EasyModeOptions) -> EasyScanReport {
             rule_ids: vec![],
             samples,
             running_warnings: vec![],
+            admin_limited_items: admin_limited,
         });
     }
 
@@ -227,6 +245,7 @@ pub fn run_easy_scan(opts: &EasyModeOptions) -> EasyScanReport {
         total_bytes,
         registry_issues,
         duration_ms: start.elapsed().as_millis() as u64,
+        is_admin: elevated,
         groups: groups_out,
     }
 }
@@ -235,11 +254,13 @@ pub fn run_easy_clean_with_progress<F>(opts: &EasyModeOptions, mut on_progress: 
 where
     F: FnMut(u8, &str),
 {
+    let elevated = crate::win_util::is_elevated();
     let grouped = rule_ids_for_options(opts);
     let all_ids: Vec<String> = grouped.iter().flat_map(|(_, _, ids)| ids.clone()).collect();
 
     let mut deleted_files = 0u64;
     let mut freed_bytes = 0u64;
+    let mut skipped_locked = 0u64;
     let mut summary_lines = Vec::new();
 
     if !all_ids.is_empty() {
@@ -249,10 +270,12 @@ where
         });
         deleted_files = res.total_deleted_files;
         freed_bytes = res.total_freed_bytes;
+        skipped_locked = res.skipped_locked;
         summary_lines.extend(res.details);
     }
 
     let mut registry_fixed = 0usize;
+    let mut registry_failed = 0usize;
     if opts.registry {
         on_progress(80, "Revisando y respaldando Registro (.reg)...");
         let issues = registry::scan_registry(&[]);
@@ -260,10 +283,17 @@ where
             let ids: Vec<String> = issues.into_iter().map(|i| i.id).collect();
             let fix = registry::fix_issues(&ids);
             registry_fixed = fix.fixed_count;
+            registry_failed = fix.failed_count;
             if registry_fixed > 0 {
                 summary_lines.push(format!(
                     "Registro: {} claves limpiadas (backup .reg guardado).",
                     registry_fixed
+                ));
+            }
+            if registry_failed > 0 && !elevated {
+                summary_lines.push(format!(
+                    "Registro: {} claves HKLM omitidas (requieren Administrador).",
+                    registry_failed
                 ));
             }
         }
@@ -285,9 +315,12 @@ where
     EasyCleanResult {
         deleted_files,
         freed_bytes,
+        skipped_locked,
         registry_fixed,
+        registry_failed,
         ram_freed_mb,
-        new_score: 98,
+        is_admin: elevated,
+        new_score: if elevated { 98 } else { 90 },
         summary_lines,
     }
 }

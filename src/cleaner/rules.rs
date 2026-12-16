@@ -5,10 +5,11 @@ pub struct CleanerRuleMeta {
     pub id: String,
     pub name: String,
     pub description: String,
-    pub category: String, // "windows", "browsers", "apps", "dev"
+    pub category: String, // "windows", "updates", "browsers", "work", "apps", "dev"
     pub default_enabled: bool,
     pub warning: Option<String>,
     pub active_processes: Vec<String>,
+    pub requires_admin: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -140,6 +141,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -158,6 +160,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![],
@@ -172,6 +175,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -191,6 +195,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -208,6 +213,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -235,6 +241,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -256,6 +263,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -273,6 +281,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "updates".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![],
@@ -287,6 +296,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "updates".into(),
             default_enabled: true,
             warning: Some("Requiere Administrador. Tarda 1–3 min y consolida las actualizaciones ya instaladas.".into()),
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![],
@@ -301,6 +311,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "updates".into(),
             default_enabled: false,
             warning: Some("Requiere Administrador. Después no podrás revertir a la versión anterior de Windows.".into()),
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![],
@@ -315,6 +326,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "updates".into(),
             default_enabled: true,
             warning: Some("Requiere Administrador. Nunca borra drivers activos ni la versión más reciente.".into()),
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![],
@@ -329,6 +341,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "updates".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -348,6 +361,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -367,6 +381,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -391,6 +406,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: false,
             warning: Some("Requiere Administrador. Los primeros arranques de apps viejas pueden tardar 1 segundo más.".into()),
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![FileTarget {
@@ -411,6 +427,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: false,
             warning: None,
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -429,6 +446,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![],
@@ -443,6 +461,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: false,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -461,6 +480,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: false,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![],
@@ -475,6 +495,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: false,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![],
@@ -489,6 +510,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "windows".into(),
             default_enabled: false,
             warning: Some("Requiere Administrador. Borra historial de eventos del sistema.".into()),
+            requires_admin: true,
             active_processes: vec![],
         },
         file_targets: vec![],
@@ -516,6 +538,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
                 category: "browsers".into(),
                 default_enabled: true,
                 warning: None,
+                requires_admin: false,
                 active_processes: vec![proc_name.into()],
             },
             file_targets: chromium_cache_targets(path),
@@ -530,6 +553,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
                 category: "browsers".into(),
                 default_enabled: false,
                 warning: None,
+                requires_admin: false,
                 active_processes: vec![proc_name.into()],
             },
             file_targets: chromium_history_targets(path),
@@ -544,6 +568,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
                 category: "browsers".into(),
                 default_enabled: false,
                 warning: Some("Deberás volver a iniciar sesión en tus sitios web.".into()),
+                requires_admin: false,
                 active_processes: vec![proc_name.into()],
             },
             file_targets: chromium_cookies_targets(path),
@@ -558,6 +583,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
                 category: "browsers".into(),
                 default_enabled: true,
                 warning: None,
+                requires_admin: false,
                 active_processes: vec![proc_name.into()],
             },
             file_targets: vec![],
@@ -574,6 +600,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "browsers".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["firefox.exe".into()],
         },
         file_targets: vec![
@@ -591,6 +618,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "browsers".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["firefox.exe".into()],
         },
         file_targets: vec![],
@@ -610,6 +638,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "apps".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["Discord.exe".into()],
         },
         file_targets: vec![
@@ -628,6 +657,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "apps".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["Spotify.exe".into()],
         },
         file_targets: vec![
@@ -645,6 +675,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "apps".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -664,6 +695,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "apps".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -683,6 +715,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "apps".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -702,6 +735,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "apps".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -722,6 +756,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "work".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["WINWORD.EXE".into(), "EXCEL.EXE".into(), "POWERPNT.EXE".into()],
         },
         file_targets: vec![
@@ -743,6 +778,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "work".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["OUTLOOK.EXE".into(), "olk.exe".into()],
         },
         file_targets: vec![
@@ -769,6 +805,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "work".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["ms-teams.exe".into(), "Teams.exe".into()],
         },
         file_targets: vec![
@@ -801,6 +838,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "work".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["workspaces.exe".into()],
         },
         file_targets: vec![
@@ -824,6 +862,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "work".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["WhatsApp.exe".into()],
         },
         file_targets: vec![
@@ -854,6 +893,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "work".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["slack.exe".into()],
         },
         file_targets: vec![
@@ -874,6 +914,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "work".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["Zoom.exe".into()],
         },
         file_targets: vec![
@@ -891,6 +932,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "work".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -908,6 +950,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "work".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -927,6 +970,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "work".into(),
             default_enabled: true,
             warning: None,
+            requires_admin: false,
             active_processes: vec!["Notion.exe".into(), "Telegram.exe".into()],
         },
         file_targets: vec![
@@ -954,6 +998,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "dev".into(),
             default_enabled: false,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![
@@ -971,6 +1016,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "dev".into(),
             default_enabled: false,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![ft("%LOCALAPPDATA%\\pip\\cache", &["*"], true)],
@@ -985,6 +1031,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "dev".into(),
             default_enabled: false,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![ft("%LOCALAPPDATA%\\NuGet\\v3-cache", &["*"], true)],
@@ -999,6 +1046,7 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
             category: "dev".into(),
             default_enabled: false,
             warning: None,
+            requires_admin: false,
             active_processes: vec![],
         },
         file_targets: vec![

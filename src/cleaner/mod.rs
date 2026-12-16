@@ -26,6 +26,7 @@ pub struct RuleScanResult {
     pub files_found: u64,
     pub bytes_found: u64,
     pub running_processes: Vec<String>,
+    pub requires_admin: bool,
     pub sample_items: Vec<SampleFileItem>,
     pub target_locations: Vec<String>,
 }
@@ -266,6 +267,7 @@ pub fn scan_rules(rule_ids: &[String]) -> CleanerScanSummary {
                 files_found,
                 bytes_found,
                 running_processes: active,
+                requires_admin: rule.meta.requires_admin,
                 sample_items: top_samples,
                 target_locations,
             }

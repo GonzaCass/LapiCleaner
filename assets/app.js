@@ -370,6 +370,27 @@ document.querySelectorAll(".nav-item").forEach(btn => {
 });
 
 // ==================== OVERVIEW & ADMIN ====================
+let appIsAdmin = false;
+let adminBannerDismissed = false;
+
+function dismissAdminBanner() {
+  adminBannerDismissed = true;
+  const b = document.getElementById("adminRecommendBanner");
+  if (b) b.classList.add("hidden");
+}
+
+function syncAdminIndicators(isAdmin) {
+  appIsAdmin = !!isAdmin;
+  const banner = document.getElementById("adminRecommendBanner");
+  if (banner) {
+    banner.classList.toggle("hidden", appIsAdmin || adminBannerDismissed);
+  }
+  document.querySelectorAll(".ec-admin-pill").forEach(el => {
+    el.classList.toggle("hidden", appIsAdmin);
+  });
+  if (allCleanerRules.length) renderCleanerRules();
+}
+
 async function refreshOverview() {
   try {
     const info = await invoke("GetSystemOverview");
@@ -397,6 +418,7 @@ async function refreshOverview() {
       badgeText.textContent = "Estándar";
       btnEl.classList.remove("hidden");
     }
+    syncAdminIndicators(info.is_admin);
 
     document.getElementById("dashboardDrives").innerHTML = info.drives.map(d => `
       <div class="drive-row">
@@ -572,6 +594,7 @@ async function runEasyScan() {
           <div class="pg-head" onclick="document.getElementById('pg_body_${idx}').classList.toggle('hidden')">
             <div>
               <strong>${esc(g.label)}</strong>
+              ${g.admin_limited_items && g.admin_limited_items.length ? `<span class="tag amber" style="margin-left:8px">🔒 Requiere Admin (${g.admin_limited_items.length})</span>` : ""}
               ${g.running_warnings.length ? `<span class="tag amber" style="margin-left:8px">Abierto: ${esc(g.running_warnings.join(", "))}</span>` : ""}
             </div>
             <div style="display:flex;align-items:center;gap:10px">
@@ -580,6 +603,12 @@ async function runEasyScan() {
             </div>
           </div>
           <div id="pg_body_${idx}" class="pg-files ${idx === 0 ? '' : 'hidden'}">
+            ${g.admin_limited_items && g.admin_limited_items.length ? `
+              <div class="pg-admin-note">
+                <span>🔒 <strong>No se borrará completo sin Admin:</strong> ${esc(g.admin_limited_items.join(" • "))}</span>
+                <button class="btn-sm" onclick="elevateAdmin()">🔑 Reiniciar como Admin</button>
+              </div>
+            ` : ""}
             ${g.samples.map(s => `
               <div class="pg-file-row">
                 <span class="pg-file-path" title="${esc(s.path)}">${esc(s.path)}</span>
@@ -625,8 +654,18 @@ async function runEasyClean() {
     const doneCard = document.getElementById("easyDoneCard");
     doneCard.classList.remove("hidden");
     document.getElementById("easyDoneTotal").textContent = `+${fmtBytes(r.freed_bytes)} libres`;
-    document.getElementById("easyDoneLines").innerHTML = (r.summary_lines.length ? r.summary_lines : ["Limpieza aplicada."])
+    let chipsHtml = (r.summary_lines.length ? r.summary_lines : ["Limpieza aplicada."])
       .map(l => `<div class="done-chip">✅ ${esc(l)}</div>`).join("");
+    if (!r.is_admin && (r.skipped_locked > 0 || r.registry_failed > 0)) {
+      chipsHtml += `
+        <div class="done-chip warn">
+          🔒 Se omitieron ${r.skipped_locked + r.registry_failed} elementos por falta de permisos de Administrador o por estar en uso.
+          <button class="btn-sm" style="margin-left:8px" onclick="elevateAdmin()">🔑 Reiniciar como Admin</button>
+        </div>`;
+    } else if (r.skipped_locked > 0) {
+      chipsHtml += `<div class="done-chip warn">ℹ️ ${r.skipped_locked} archivo(s) omitidos porque estaban abiertos por Windows o alguna app.</div>`;
+    }
+    document.getElementById("easyDoneLines").innerHTML = chipsHtml;
 
     toast(`¡Limpieza completa! ${fmtBytes(r.freed_bytes)} liberados.`, "ok");
     refreshOverview();
@@ -706,8 +745,10 @@ function renderCleanerRules() {
         <div class="rule-body">
           <div class="rule-top">
             <span class="rule-title">${esc(r.name)}</span>
+            ${r.requires_admin && !appIsAdmin ? `<span class="tag amber" title="Sin permisos de Administrador esta regla se omite o limpia solo parcialmente">🔒 Sin Admin</span>` : ""}
           </div>
           <div class="rule-desc">${esc(r.description)}</div>
+          ${r.requires_admin && !appIsAdmin ? `<div class="rule-warn">🔒 No se borrará completo sin ejecutar como Administrador.</div>` : ""}
           ${r.warning ? `<div class="rule-warn">⚠️ ${esc(r.warning)}</div>` : ""}
           ${stat && stat.running_processes.length ? `<div class="rule-warn">⚠️ Abierto: ${esc(stat.running_processes.join(", "))}</div>` : ""}
           ${stat ? `
