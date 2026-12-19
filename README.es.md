@@ -23,11 +23,11 @@ Herramienta liviana y portable de limpieza, optimización y mantenimiento para W
 - **Analizador de Disco y Duplicados**: desglose por tipo de archivo, carpetas y archivos más pesados, y detección de duplicados exactos en 3 etapas con hash paralelo **BLAKE3**.
 - **Desinstalador**: programas Win32 clásicos y paquetes removibles de Microsoft Store (`AppX`).
 - **Privacidad y Trituradora Segura**: ajustes de privacidad de Windows, borrado seguro multipasada (1 pasada de ceros, 3 pasadas DoD 5220.22-M o 7 pasadas con renombrado MFT) y limpieza segura de espacio libre.
-- **Actualizaciones Automáticas**: verifica silenciosamente GitHub Releases al iniciar y permite descargar, validar la cabecera PE y reemplazar el ejecutable automáticamente en un clic.
+- **Actualizaciones Automáticas**: verifica GitHub Releases al iniciar y, en un clic, baja el instalador nuevo y lo aplica en silencio; LapiCleaner se vuelve a abrir solo.
 
 ## Descarga
 
-Descargar el ejecutable portable `LapiCleaner-v1.3.3-windows-x64.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
+Descargar el instalador `LapiCleaner-Setup-1.4.0.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest). Se instala para tu usuario en `%LOCALAPPDATA%\Programs\LapiCleaner`, sin pedir administrador, y se desinstala desde Configuración de Windows. También está la versión portable `LapiCleaner-v1.4.0-windows-x64.exe`.
 
 - **Requisitos**: Windows 10 / 11 (x64) con WebView2 (incluido por defecto en Windows).
 - Para funciones administrativas (Paginación, TRIM/Desfrag, Registro HKLM, Servicios), utilizar el botón **Modo Administrador** dentro de la aplicación.
@@ -36,6 +36,7 @@ Descargar el ejecutable portable `LapiCleaner-v1.3.3-windows-x64.exe` desde [Rel
 
 ```powershell
 cargo build --release
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\lapicleaner.iss
 ```
 
 El binario optimizado se genera en `target/release/lapicleaner.exe`.

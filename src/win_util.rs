@@ -32,8 +32,6 @@ pub fn run_powershell(script: &str) -> Result<(i32, String, String), String> {
         &[
             "-NoProfile",
             "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
             "-Command",
             script,
         ],

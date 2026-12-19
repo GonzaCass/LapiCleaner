@@ -29,7 +29,6 @@ pub enum SpecialAction {
     CleanRecentDocs,
     CleanExplorerMru,
     CompactBrowserSqlite(Vec<String>),
-    CleanWindowsEventLogs,
     CleanWindowsUpdateCache,
     CleanWinSxS,
     CleanWindowsOld,
@@ -353,25 +352,6 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
         special_action: None,
     });
 
-    rules.push(CleanerRule {
-        meta: CleanerRuleMeta {
-            id: "win.defender_cache".into(),
-            name: "Windows Defender - Historial de Escaneos y Logs".into(),
-            description: "Elimina logs viejos y archivos de historial de escaneo de Defender (no toca firmas ni cuarentena).".into(),
-            category: "windows".into(),
-            default_enabled: true,
-            warning: None,
-            requires_admin: true,
-            active_processes: vec![],
-        },
-        file_targets: vec![
-            ft("%PROGRAMDATA%\\Microsoft\\Windows Defender\\Scans\\History\\Results\\Quick", &["*"], true),
-            ft("%PROGRAMDATA%\\Microsoft\\Windows Defender\\Scans\\History\\Results\\Resource", &["*"], true),
-            ft("%PROGRAMDATA%\\Microsoft\\Windows Defender\\Support", &["*.log", "*.cab", "*.txt"], true),
-            ft("%PROGRAMDATA%\\Microsoft\\Windows Defender\\Network Inspection System\\Support", &["*.log"], true),
-        ],
-        special_action: None,
-    });
 
     rules.push(CleanerRule {
         meta: CleanerRuleMeta {
@@ -502,20 +482,6 @@ pub fn build_all_rules() -> Vec<CleanerRule> {
         special_action: Some(SpecialAction::ClearClipboard),
     });
 
-    rules.push(CleanerRule {
-        meta: CleanerRuleMeta {
-            id: "win.event_logs".into(),
-            name: "Registros de Eventos de Windows (Event Viewer)".into(),
-            description: "Limpia logs de Application, System y Setup en el Visor de Eventos.".into(),
-            category: "windows".into(),
-            default_enabled: false,
-            warning: Some("Requiere Administrador. Borra historial de eventos del sistema.".into()),
-            requires_admin: true,
-            active_processes: vec![],
-        },
-        file_targets: vec![],
-        special_action: Some(SpecialAction::CleanWindowsEventLogs),
-    });
 
     // =========================================================================
     // 2. NAVEGADORES (Chrome, Edge, Firefox, Brave, Opera/GX, Vivaldi)

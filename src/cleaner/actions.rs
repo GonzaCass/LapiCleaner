@@ -181,20 +181,6 @@ pub fn compact_sqlite_dbs(dirs: &[String]) -> (u64, u64) {
     (compacted, saved_bytes)
 }
 
-pub fn clean_windows_event_logs() -> Result<u64, String> {
-    let logs = ["Application", "System", "Setup"];
-    let mut cleared = 0u64;
-    for log in logs {
-        if let Ok((0, _, _)) = run_hidden("wevtutil.exe", &["cl", log]) {
-            cleared += 1;
-        }
-    }
-    if cleared == 0 {
-        return Err("Requiere permisos de Administrador para limpiar los Event Logs.".into());
-    }
-    Ok(cleared)
-}
-
 fn dir_stats(root: &Path) -> (u64, u64) {
     if !root.exists() {
         return (0, 0);
@@ -369,16 +355,19 @@ pub fn clean_windows_old() -> Result<(u64, u64, String), String> {
     }
 
     let mut removed_any = false;
-    for raw in WIN_OLD_DIRS {
-        let p = Path::new(raw);
-        if !p.exists() {
-            continue;
+    // Usa el Liberador de espacio de Windows (cleanmgr) con la categoría oficial
+    // «Instalaciones anteriores de Windows», en vez de forzar permisos con takeown/icacls.
+    let flag = "StateFlags0777";
+    let base = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches";
+    let hklm = winreg::RegKey::predef(winreg::enums::HKEY_LOCAL_MACHINE);
+    for cat in ["Previous Installations", "Windows Upgrade Log Files", "Temporary Setup Files"] {
+        if let Ok((key, _)) = hklm.create_subkey(format!("{base}\\{cat}")) {
+            let _ = key.set_value(flag, &2u32);
         }
-        // Take ownership and remove safely using built-in Windows tools
-        let _ = run_hidden("takeown.exe", &["/F", raw, "/A", "/R", "/D", "Y"]);
-        let _ = run_hidden("icacls.exe", &[raw, "/grant", "Administrators:F", "/T", "/C", "/Q"]);
-        let _ = run_hidden("cmd.exe", &["/C", "rmdir", "/S", "/Q", raw]);
-        if !p.exists() {
+    }
+    let _ = run_hidden("cleanmgr.exe", &["/sagerun:777"]);
+    for raw in WIN_OLD_DIRS {
+        if !Path::new(raw).exists() {
             removed_any = true;
         }
     }

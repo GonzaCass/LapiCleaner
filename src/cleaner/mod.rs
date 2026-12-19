@@ -201,13 +201,6 @@ pub fn scan_rules(rule_ids: &[String]) -> CleanerScanSummary {
                             });
                         }
                     }
-                    SpecialAction::CleanWindowsEventLogs => {
-                        files_found += 3;
-                        top_samples.push(SampleFileItem {
-                            path: "Event Logs de Windows: Application, System y Setup".into(),
-                            bytes: 0,
-                        });
-                    }
                     SpecialAction::CleanWindowsUpdateCache => {
                         let (f, b) = actions::estimate_windows_update_cache();
                         files_found += f;
@@ -385,12 +378,6 @@ where
                                 saved as f64 / 1024.0
                             ));
                         }
-                    }
-                }
-                SpecialAction::CleanWindowsEventLogs => {
-                    if let Ok(c) = actions::clean_windows_event_logs() {
-                        rule_deleted += c;
-                        details.push(format!("{} registros de eventos limpiados.", c));
                     }
                 }
                 SpecialAction::CleanWindowsUpdateCache => {

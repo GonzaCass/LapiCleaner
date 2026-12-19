@@ -70,7 +70,7 @@ const TECH_HELP = {
   card_windows_junk: {
     title: "Basura de Windows",
     tech: "Limpia directorios temporales, logs de sistema, informes de errores (WER), volcados BSOD (.dmp), caché de miniaturas, shaders DirectX, historial/logs de Windows Defender, caché de Microsoft Store/Winget/WebView2 y tabla DNS.",
-    targets: "%TEMP%, C:\\Windows\\Temp, CrashDumps, C:\\Windows\\Logs (preserva PFRO.log), WER, D3DSCache, thumbcache_*.db, Defender\\Scans\\History, WindowsStore\\LocalCache y Temp\\WinGet.",
+    targets: "%TEMP%, C:\\Windows\\Temp, CrashDumps, C:\\Windows\\Logs (preserva PFRO.log), WER, D3DSCache, thumbcache_*.db, WindowsStore\\LocalCache y Temp\\WinGet.",
     safe: "No borra archivos de sistema activos, cuarentena/firmas de Defender, puntos de restauración ni tus documentos."
   },
   card_win_updates: {
@@ -125,7 +125,7 @@ const TECH_HELP = {
     title: "Limpieza Profunda (Modo Pro)",
     tech: "Motor modular basado en reglas individuales por categoría (Windows, Navegadores, Apps/Gaming y Cachés de Desarrollo como npm/pip/NuGet). Permite inspección granular de rutas exactas antes de ejecutar.",
     targets: "Solo las reglas individuales que marques. Cada tarjeta muestra el botón 'Ver qué borra' con los archivos más pesados detectados.",
-    safe: "Muestra advertencias claras en reglas sensibles (Cookies, Prefetch o Event Logs) y salta archivos en uso."
+    safe: "Muestra advertencias claras en reglas sensibles (Cookies o Prefetch) y salta archivos en uso."
   },
   registry: {
     title: "Limpiador de Registro + Backups .reg",

@@ -23,11 +23,11 @@ Lightweight, portable Windows system cleaning, optimization, and maintenance uti
 - **Disk Analyzer & Duplicate Finder**: breakdown by file type, largest folders/files, and 3-stage parallel exact duplicate detection using **BLAKE3** hashing.
 - **Software Uninstaller**: Win32 installed programs and removable Microsoft Store (`AppX`) packages.
 - **Privacy Tweaks & Secure Shredder**: Windows privacy switches, multi-pass file shredding (1-pass zero, 3-pass DoD 5220.22-M, or 7-pass with MFT rename), and safe free-space wiping.
-- **Automatic Updates**: silently checks GitHub Releases on startup and supports 1-click download, PE validation, and automatic in-place binary replacement.
+- **Automatic Updates**: checks GitHub Releases on startup and, in one click, downloads the new installer and applies it silently; LapiCleaner reopens by itself.
 
 ## Download
 
-Download the portable binary `LapiCleaner-v1.3.3-windows-x64.exe` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest).
+Download the installer `LapiCleaner-Setup-1.4.0.exe` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest). It installs per user into `%LOCALAPPDATA%\Programs\LapiCleaner` without admin rights and uninstalls from Windows Settings. A portable `LapiCleaner-v1.4.0-windows-x64.exe` is also available.
 
 - **Requirements**: Windows 10 / 11 (x64) with WebView2 (pre-installed on Windows).
 - For elevated operations (Paging, TRIM/Defrag, HKLM Registry, Services), use the in-app **Administrator Mode** button.

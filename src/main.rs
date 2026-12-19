@@ -21,19 +21,22 @@ use tao::{
     dpi::LogicalSize,
     event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy},
-    platform::windows::WindowExtWindows,
-    window::WindowBuilder,
+    platform::windows::{WindowBuilderExtWindows, WindowExtWindows},
+    window::{ResizeDirection, WindowBuilder},
 };
 use wry::{http, WebViewBuilder};
 
 const INDEX_HTML: &str = include_str!("../assets/index.html");
 const STYLES_CSS: &str = include_str!("../assets/styles.css");
 const APP_JS: &str = include_str!("../assets/app.js");
+const KIT_CSS: &str = include_str!("../assets/lapi-kit.css");
+const CHROME_JS: &str = include_str!("../assets/window-chrome.js");
 
 enum UserEvent {
     IpcResponse(String),
     Progress(String),
     ExitApp,
+    Window(String),
 }
 
 fn emit_progress(proxy: &EventLoopProxy<UserEvent>, pct: u8, text: &str) {
@@ -248,6 +251,15 @@ fn dispatch_command(
     }
 }
 
+fn set_round_corners(hwnd: isize) {
+    use windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute;
+    // DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWCP_ROUND = 2 (Windows 11)
+    let val: i32 = 2;
+    unsafe {
+        DwmSetWindowAttribute(hwnd as _, 33, &val as *const i32 as *const _, std::mem::size_of::<i32>() as u32);
+    }
+}
+
 fn main() -> wry::Result<()> {
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
@@ -261,10 +273,13 @@ fn main() -> wry::Result<()> {
         .with_min_inner_size(LogicalSize::new(940.0, 620.0))
         .with_theme(Some(tao::window::Theme::Dark))
         .with_window_icon(win_icon)
+        .with_decorations(false)
+        .with_undecorated_shadow(true)
         .build(&event_loop)
         .expect("No se pudo crear la ventana");
 
     let main_hwnd = window.hwnd();
+    set_round_corners(main_hwnd as isize);
     let ipc_proxy = proxy.clone();
     let webview = WebViewBuilder::new()
         .with_background_color((9, 9, 11, 255))
@@ -273,6 +288,8 @@ fn main() -> wry::Result<()> {
             let (mime, body) = match path {
                 "/styles.css" => ("text/css; charset=utf-8", STYLES_CSS.as_bytes()),
                 "/app.js" => ("application/javascript; charset=utf-8", APP_JS.as_bytes()),
+                "/lapi-kit.css" => ("text/css; charset=utf-8", KIT_CSS.as_bytes()),
+                "/window-chrome.js" => ("application/javascript; charset=utf-8", CHROME_JS.as_bytes()),
                 _ => ("text/html; charset=utf-8", INDEX_HTML.as_bytes()),
             };
             http::Response::builder()
@@ -283,6 +300,10 @@ fn main() -> wry::Result<()> {
         })
         .with_ipc_handler(move |req| {
             let raw = req.body().to_string();
+            if let Some(cmd) = raw.strip_prefix("win:") {
+                let _ = ipc_proxy.send_event(UserEvent::Window(cmd.to_string()));
+                return;
+            }
             let proxy_clone = ipc_proxy.clone();
             std::thread::spawn(move || {
                 let envelope = match serde_json::from_str::<IncomingMessage>(&raw) {
@@ -323,6 +344,28 @@ fn main() -> wry::Result<()> {
                 ..
             } => *control_flow = ControlFlow::Exit,
             Event::UserEvent(UserEvent::ExitApp) => *control_flow = ControlFlow::Exit,
+            Event::UserEvent(UserEvent::Window(cmd)) => {
+                let dir = |d| { let _ = window.drag_resize_window(d); };
+                match cmd.as_str() {
+                    "drag" => { let _ = window.drag_window(); }
+                    "min" => window.set_minimized(true),
+                    "max" => window.set_maximized(!window.is_maximized()),
+                    "close" => *control_flow = ControlFlow::Exit,
+                    "n" => dir(ResizeDirection::North),
+                    "s" => dir(ResizeDirection::South),
+                    "e" => dir(ResizeDirection::East),
+                    "w" => dir(ResizeDirection::West),
+                    "ne" => dir(ResizeDirection::NorthEast),
+                    "nw" => dir(ResizeDirection::NorthWest),
+                    "se" => dir(ResizeDirection::SouthEast),
+                    "sw" => dir(ResizeDirection::SouthWest),
+                    _ => {}
+                }
+            }
+            Event::WindowEvent { event: WindowEvent::Resized(_), .. } => {
+                let js = format!("window.__lapiWin && window.__lapiWin({});", window.is_maximized());
+                let _ = webview.evaluate_script(&js);
+            }
             Event::UserEvent(UserEvent::IpcResponse(json_str)) => {
                 let safe = json_str.replace('\u{2028}', "\\u2028").replace('\u{2029}', "\\u2029");
                 let script = format!("window.__lapiReceive({});", safe);

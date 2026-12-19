@@ -5,12 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LapiCleaner</title>
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/lapi-kit.css" />
+  <script src="/window-chrome.js" defer></script>
 </head>
 <body class="mode-easy">
+  <div class="resize-edges" aria-hidden="true"><i data-edge="n"></i><i data-edge="s"></i><i data-edge="e"></i><i data-edge="w"></i><i data-edge="ne"></i><i data-edge="nw"></i><i data-edge="se"></i><i data-edge="sw"></i></div>
   <div class="app-shell">
     <!-- Sidebar -->
     <aside class="sidebar">
-      <div class="brand">
+      <div class="brand" data-drag>
         <div class="brand-logo" title="LapiCleaner">
           <!-- Crisp 16x16 Retro-Bit Cleaning Broom Pixel Art SVG -->
           <svg viewBox="0 0 16 16" shape-rendering="crispEdges" class="pixel-svg">
@@ -44,7 +47,7 @@
         </div>
         <div>
           <div class="brand-name">LapiCleaner</div>
-          <div class="brand-sub" id="appVersionLabel">v1.3.3</div>
+          <div class="brand-sub" id="appVersionLabel">v1.4.0</div>
         </div>
       </div>
 
@@ -173,6 +176,11 @@
             <strong id="topDisk">--%</strong>
           </div>
           <button class="btn-icon" title="Actualizar" onclick="refreshOverview()">↻</button>
+          <div class="win-controls" role="group" aria-label="Controles de ventana">
+          <button class="win-btn" data-win="min" aria-label="Minimizar" title="Minimizar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9"/></svg></button>
+          <button class="win-btn" data-win="max" aria-label="Maximizar" title="Maximizar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect class="win-max" x="3.5" y="3.5" width="9" height="9" rx="1.5"/><path class="win-restore" d="M5.5 5.5V4.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1M3.5 6.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/></svg></button>
+          <button class="win-btn close" data-win="close" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
         </div>
       </header>
 
@@ -267,8 +275,8 @@
                 </div>
               </div>
               <div class="ec-title">Basura de Windows</div>
-              <div class="ec-tag">Temp • Logs • Store • Defender</div>
-              <div class="ec-admin-pill hidden" data-admin-note="partial" title="Sin Admin se omiten C:\Windows\Temp, logs protegidos y Defender">🔒 Parcial sin Admin</div>
+              <div class="ec-tag">Temp • Logs • Store • Drivers</div>
+              <div class="ec-admin-pill hidden" data-admin-note="partial" title="Sin Admin se omiten C:\Windows\Temp, y logs protegidos">🔒 Parcial sin Admin</div>
               <div class="ec-found" id="found_windows_junk">Sin analizar</div>
             </label>
 

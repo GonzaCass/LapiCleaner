@@ -1,9 +1,8 @@
-use crate::win_util::{run_hidden, run_powershell, CREATE_NO_WINDOW};
+use crate::win_util::{run_hidden, run_powershell};
 use serde::Serialize;
 use serde_json::Value;
 use std::fs;
 use std::io::Read;
-use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::process::Command;
 
@@ -93,7 +92,14 @@ fn extract_exe_asset(val: &Value) -> (Option<String>, u64, Option<String>) {
         _ => Vec::new(),
     };
 
-    for a in candidates {
+    // Preferimos el instalador (LapiCleaner-Setup-*.exe); si no está, cualquier .exe del release.
+    let mut ordered: Vec<&Value> = candidates
+        .iter()
+        .copied()
+        .filter(|a| a.get("name").and_then(|s| s.as_str()).unwrap_or("").to_lowercase().contains("setup"))
+        .collect();
+    ordered.extend(candidates.iter().copied());
+    for a in ordered {
         let name = a.get("name").and_then(|s| s.as_str()).unwrap_or("");
         let url = a
             .get("browser_download_url")
@@ -174,84 +180,35 @@ pub fn download_and_schedule_install(download_url: &str) -> Result<String, Strin
     {
         return Err("URL de actualización no autorizada.".into());
     }
-    if download_url.contains('\'') || download_url.contains('"') || download_url.contains('`') {
-        return Err("Caracteres inválidos en la URL de actualización.".into());
+
+    let file_name = download_url.rsplit('/').next().unwrap_or("LapiCleaner-Setup.exe");
+    let is_setup = file_name.to_lowercase().contains("setup");
+    let dir = std::env::temp_dir().join("LapiCleaner-update");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let target = dir.join(if is_setup { file_name } else { "LapiCleaner-nueva.exe" });
+    let target_str = target.to_string_lossy().to_string();
+
+    let ok = run_hidden("curl.exe", &["-fL", "--max-time", "180", "-o", &target_str, download_url])
+        .map(|(code, _, _)| code == 0)
+        .unwrap_or(false);
+    if !ok {
+        let _ = fs::remove_file(&target);
+        return Err("No se pudo descargar la actualización. Probá de nuevo o bajala desde GitHub.".into());
+    }
+    verify_pe_binary(&target)?;
+
+    if !is_setup {
+        // Release sin instalador: dejamos la versión nueva lista y abrimos la carpeta.
+        let _ = Command::new("explorer.exe").arg(format!("/select,{}", target_str)).spawn();
+        return Err("Esta versión no trae instalador. Te dejé el ejecutable nuevo seleccionado en el Explorador.".into());
     }
 
-    let current_exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let raw_cur = current_exe.to_string_lossy().to_string();
-    let cur_str = raw_cur.strip_prefix(r"\\?\").unwrap_or(&raw_cur).to_string();
-    let exe_dir = Path::new(&cur_str)
-        .parent()
-        .ok_or_else(|| "No se pudo determinar la carpeta del ejecutable.".to_string())?;
-
-    // Check write permission in target folder upfront
-    let probe_path = exe_dir.join(".lapi_upd_probe.tmp");
-    if fs::write(&probe_path, b"ok").is_err() {
-        return Err(
-            "La carpeta actual requiere permisos de Administrador para sobrescribir el ejecutable. Reiniciá como Admin e intentá de nuevo."
-                .into(),
-        );
-    }
-    let _ = fs::remove_file(&probe_path);
-
-    let staged_exe = exe_dir.join("lapicleaner.update.exe");
-    let staged_str = staged_exe.to_string_lossy().to_string();
-
-    // Primary download via curl.exe (fast, native S3 redirect handling)
-    let curl_ok = run_hidden(
-        "curl.exe",
-        &["-fL", "--max-time", "120", "-o", &staged_str, download_url],
-    )
-    .map(|(code, _, _)| code == 0)
-    .unwrap_or(false);
-
-    if !curl_ok {
-        // Fallback via PowerShell TLS 1.2
-        let dl_script = format!(
-            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; \
-             Invoke-WebRequest -Uri '{}' -OutFile '{}' -UseBasicParsing -TimeoutSec 120",
-            download_url,
-            staged_str.replace('\'', "''")
-        );
-        let (code, _, stderr) = run_powershell(&dl_script)?;
-        if code != 0 {
-            let _ = fs::remove_file(&staged_exe);
-            return Err(format!("Error al descargar actualización: {}", stderr));
-        }
-    }
-
-    if let Err(e) = verify_pe_binary(&staged_exe) {
-        let _ = fs::remove_file(&staged_exe);
-        return Err(e);
-    }
-
-    // UTF-8 self-replacing batch helper in %TEMP%
-    let bat_path =
-        std::env::temp_dir().join(format!("lapicleaner_upd_{}.cmd", std::process::id()));
-    let bat_body = format!(
-        "@echo off\r\n\
-         chcp 65001 >nul\r\n\
-         ping 127.0.0.1 -n 2 >nul\r\n\
-         :retry\r\n\
-         move /Y \"{}\" \"{}\" >nul 2>&1\r\n\
-         if errorlevel 1 (\r\n\
-           ping 127.0.0.1 -n 2 >nul\r\n\
-           goto retry\r\n\
-         )\r\n\
-         start \"\" \"{}\"\r\n\
-         del \"%~f0\" >nul 2>&1\r\n",
-        staged_str, cur_str, cur_str
-    );
-    fs::write(&bat_path, bat_body.as_bytes()).map_err(|e| e.to_string())?;
-
-    Command::new("cmd.exe")
-        .args(["/C", &bat_path.to_string_lossy()])
-        .creation_flags(CREATE_NO_WINDOW)
+    // El instalador de Inno Setup cierra LapiCleaner, reemplaza los archivos y lo vuelve a abrir.
+    Command::new(&target)
+        .args(["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS"])
         .spawn()
-        .map_err(|e| format!("No se pudo iniciar el instalador de actualización: {}", e))?;
-
-    Ok("Actualización descargada. Reiniciando LapiCleaner...".into())
+        .map_err(|e| format!("No se pudo abrir el instalador: {}", e))?;
+    Ok("Instalando la actualización. LapiCleaner se va a reabrir solo.".into())
 }
 
 #[cfg(test)]
