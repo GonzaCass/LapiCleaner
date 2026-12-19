@@ -27,7 +27,7 @@ Lightweight, portable Windows system cleaning, optimization, and maintenance uti
 
 ## Download
 
-Download the installer `LapiCleaner-Setup-1.4.0.exe` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest). It installs per user into `%LOCALAPPDATA%\Programs\LapiCleaner` without admin rights and uninstalls from Windows Settings. A portable `LapiCleaner-v1.4.0-windows-x64.exe` is also available.
+Download the installer `LapiCleaner-Setup-1.4.0.exe` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest). It installs per user into `%LOCALAPPDATA%\Programs\LapiCleaner` without admin rights and uninstalls from Windows Settings. A portable `LapiCleaner-1.4.0-portable-windows-x64.exe` is also available.
 
 - **Requirements**: Windows 10 / 11 (x64) with WebView2 (pre-installed on Windows).
 - For elevated operations (Paging, TRIM/Defrag, HKLM Registry, Services), use the in-app **Administrator Mode** button.

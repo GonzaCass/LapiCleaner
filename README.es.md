@@ -27,7 +27,7 @@ Herramienta liviana y portable de limpieza, optimización y mantenimiento para W
 
 ## Descarga
 
-Descargar el instalador `LapiCleaner-Setup-1.4.0.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest). Se instala para tu usuario en `%LOCALAPPDATA%\Programs\LapiCleaner`, sin pedir administrador, y se desinstala desde Configuración de Windows. También está la versión portable `LapiCleaner-v1.4.0-windows-x64.exe`.
+Descargar el instalador `LapiCleaner-Setup-1.4.0.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest). Se instala para tu usuario en `%LOCALAPPDATA%\Programs\LapiCleaner`, sin pedir administrador, y se desinstala desde Configuración de Windows. También está la versión portable `LapiCleaner-1.4.0-portable-windows-x64.exe`.
 
 - **Requisitos**: Windows 10 / 11 (x64) con WebView2 (incluido por defecto en Windows).
 - Para funciones administrativas (Paginación, TRIM/Desfrag, Registro HKLM, Servicios), utilizar el botón **Modo Administrador** dentro de la aplicación.
