@@ -223,8 +223,13 @@
               </div>
 
               <div class="easy-hero-copy">
-                <h2 id="easyHeadline">Elegí qué querés limpiar</h2>
-                <div id="easySubstat" class="easy-substat">Marcá las tarjetas abajo y tocá Analizar para ver exactamente qué se va a borrar.</div>
+                <div class="easy-steps" id="easySteps">
+                  <span class="easy-step active" data-step="1"><b>1</b> Elegí</span>
+                  <span class="easy-step" data-step="2"><b>2</b> Revisá</span>
+                  <span class="easy-step" data-step="3"><b>3</b> Limpiá</span>
+                </div>
+                <h2 id="easyHeadline">Dejá tu PC más liviana</h2>
+                <div id="easySubstat" class="easy-substat">Marcá abajo qué querés limpiar y tocá <b>Revisar</b>. Antes de borrar nada te mostramos la lista completa para que la confirmes.</div>
 
                 <!-- Animated progress stage (shown during scan/clean) -->
                 <div id="animStage" class="anim-stage hidden">
@@ -248,8 +253,8 @@
                 </div>
 
                 <div class="hero-actions">
-                  <button class="btn btn-cyan btn-lg" id="btnEasyScan" onclick="runEasyScan()">🔍 Analizar</button>
-                  <button class="btn btn-rainbow btn-lg" id="btnEasyClean" onclick="runEasyClean()">✨ Limpiar Ahora</button>
+                  <button class="btn btn-cyan btn-lg" id="btnEasyScan" onclick="runEasyScan()">🔍 Revisar qué se puede borrar</button>
+                  <button class="btn btn-rainbow btn-lg hidden" id="btnEasyClean" onclick="runEasyClean()">✨ Ver resumen y limpiar</button>
                 </div>
               </div>
             </div>
@@ -260,8 +265,8 @@
             <h3 class="section-title">¿Qué incluimos en la limpieza?</h3>
             <div class="action-btns">
               <button class="btn-sm" onclick="easyPreset('recommended')">Recomendado</button>
-              <button class="btn-sm" onclick="easyPreset('all')">Marcar todo</button>
-              <button class="btn-sm" onclick="easyPreset('none')">Limpiar checks</button>
+              <button class="btn-sm" onclick="easyPreset('all')">Todo</button>
+              <button class="btn-sm" onclick="easyPreset('none')">Nada</button>
             </div>
           </div>
 
@@ -275,7 +280,7 @@
                 </div>
               </div>
               <div class="ec-title">Basura de Windows</div>
-              <div class="ec-tag">Temp • Logs • Store • Drivers</div>
+              <div class="ec-tag">Archivos temporales que Windows ya no usa</div>
               <div class="ec-admin-pill hidden" data-admin-note="partial" title="Sin Admin se omiten C:\Windows\Temp, y logs protegidos">🔒 Parcial sin Admin</div>
               <div class="ec-found" id="found_windows_junk">Sin analizar</div>
             </label>
@@ -288,8 +293,8 @@
                   <input type="checkbox" id="opt_win_updates" checked onchange="syncEasyCard(this)"/>
                 </div>
               </div>
-              <div class="ec-title">Updates Windows</div>
-              <div class="ec-tag">WinSxS • Drivers • Caché WU</div>
+              <div class="ec-title">Restos de actualizaciones</div>
+              <div class="ec-tag">Copias viejas que dejan los updates</div>
               <div class="ec-admin-pill hidden" data-admin-note="full" title="Sin Admin se omiten WinSxS (DISM), DriverStore y pausa de Windows Update">🔒 Requiere Admin</div>
               <div class="ec-found" id="found_win_updates">Sin analizar</div>
             </label>
@@ -303,7 +308,7 @@
                 </div>
               </div>
               <div class="ec-title">Papelera</div>
-              <div class="ec-tag">Vacía archivos eliminados</div>
+              <div class="ec-tag">Lo que ya mandaste a la papelera</div>
               <div class="ec-found" id="found_recycle_bin">Sin analizar</div>
             </label>
 
@@ -315,8 +320,8 @@
                   <input type="checkbox" id="opt_browser_cache" checked onchange="syncEasyCard(this)"/>
                 </div>
               </div>
-              <div class="ec-title">Caché Navegadores</div>
-              <div class="ec-tag">No borra contraseñas</div>
+              <div class="ec-title">Caché de navegadores</div>
+              <div class="ec-tag">Chrome, Edge, Firefox… no toca contraseñas</div>
               <div class="ec-found" id="found_browser_cache">Sin analizar</div>
             </label>
 
@@ -328,8 +333,8 @@
                   <input type="checkbox" id="opt_apps_gaming" checked onchange="syncEasyCard(this)"/>
                 </div>
               </div>
-              <div class="ec-title">Apps y Juegos</div>
-              <div class="ec-tag">Discord • Steam • GPU</div>
+              <div class="ec-title">Apps y juegos</div>
+              <div class="ec-tag">Caché de Discord, Steam y la placa de video</div>
               <div class="ec-found" id="found_apps_gaming">Sin analizar</div>
             </label>
 
@@ -341,8 +346,8 @@
                   <input type="checkbox" id="opt_work_apps" checked onchange="syncEasyCard(this)"/>
                 </div>
               </div>
-              <div class="ec-title">Trabajo y Oficina</div>
-              <div class="ec-tag">Office • Teams • WorkSpaces • WhatsApp</div>
+              <div class="ec-title">Trabajo y oficina</div>
+              <div class="ec-tag">Caché de Office, Teams y WhatsApp</div>
               <div class="ec-found" id="found_work_apps">Sin analizar</div>
             </label>
 
@@ -354,8 +359,8 @@
                   <input type="checkbox" id="opt_browser_privacy" onchange="syncEasyCard(this)"/>
                 </div>
               </div>
-              <div class="ec-title">Cookies e Historial</div>
-              <div class="ec-tag warn-text">Cierra sesiones web</div>
+              <div class="ec-title">Cookies e historial</div>
+              <div class="ec-tag warn-text">Te desconecta de las páginas web</div>
               <div class="ec-found" id="found_browser_privacy">Opcional</div>
             </label>
 
@@ -368,7 +373,7 @@
                 </div>
               </div>
               <div class="ec-title">Registro</div>
-              <div class="ec-tag">Con backup .reg</div>
+              <div class="ec-tag">Entradas huérfanas, con copia de seguridad</div>
               <div class="ec-admin-pill hidden" data-admin-note="partial" title="Sin Admin solo limpia HKCU; claves de sistema HKLM se omiten">🔒 Parcial sin Admin</div>
               <div class="ec-found" id="found_registry">Sin analizar</div>
             </label>
@@ -381,8 +386,8 @@
                   <input type="checkbox" id="opt_ram_optimize" checked onchange="syncEasyCard(this)"/>
                 </div>
               </div>
-              <div class="ec-title">Liberar RAM</div>
-              <div class="ec-tag">No cierra tus apps</div>
+              <div class="ec-title">Liberar memoria</div>
+              <div class="ec-tag">No borra nada ni cierra tus programas</div>
               <div class="ec-found" id="found_ram_optimize">Listo</div>
             </label>
           </div>
@@ -822,6 +827,27 @@
           <div class="help-label">🛡️ Seguridad y qué NO toca</div>
           <p id="helpModalSafe"></p>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen obligatorio antes de limpiar (Modo Fácil) -->
+  <div id="easyConfirmModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEasyConfirm()">
+    <div class="modal-box confirm-box">
+      <div class="card-header">
+        <h3>Antes de limpiar, revisá esto</h3>
+        <button class="btn-sm" onclick="closeEasyConfirm()">✕</button>
+      </div>
+      <div class="confirm-total">
+        <span>Se van a liberar</span>
+        <strong id="easyConfirmTotal">0 MB</strong>
+        <span id="easyConfirmCount" class="muted"></span>
+      </div>
+      <div id="easyConfirmList" class="confirm-list"></div>
+      <div class="confirm-safe">🛡️ Tus documentos, fotos, descargas y contraseñas <b>no se tocan</b>. Si limpiás el registro, antes se guarda una copia (.reg) para poder deshacerlo.</div>
+      <div class="action-btns" style="justify-content:flex-end;margin-top:14px">
+        <button class="btn btn-ghost" onclick="closeEasyConfirm()">Cancelar</button>
+        <button class="btn btn-rainbow" id="btnEasyConfirm" onclick="confirmEasyClean()">✨ Sí, limpiar</button>
       </div>
     </div>
   </div>

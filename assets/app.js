@@ -469,6 +469,39 @@ function getEasyOptions() {
 function syncEasyCard(checkbox) {
   const card = checkbox.closest(".easy-card");
   if (card) card.classList.toggle("checked", checkbox.checked);
+  invalidateEasyScan();
+}
+
+// Último análisis del Modo Fácil. Limpiar exige siempre un análisis de las mismas opciones
+// y pasar por el resumen de confirmación.
+let easyScan = null;
+const EASY_INFO = {
+  windows_junk:    { icon: "🗑️", title: "Basura de Windows", plain: "Archivos temporales y registros que Windows ya no necesita." },
+  win_updates:     { icon: "🔄", title: "Restos de actualizaciones", plain: "Copias viejas que quedan después de instalar updates." },
+  recycle_bin:     { icon: "♻️", title: "Papelera", plain: "Se vacía la papelera: lo que ya habías borrado." },
+  browser_cache:   { icon: "🌐", title: "Caché de navegadores", plain: "Imágenes y archivos temporales de páginas. Las contraseñas y sesiones quedan." },
+  browser_privacy: { icon: "🍪", title: "Cookies e historial", plain: "Borra cookies e historial: vas a tener que volver a iniciar sesión en las páginas." },
+  apps_gaming:     { icon: "🎮", title: "Apps y juegos", plain: "Caché de Discord, Steam y de la placa de video. Se regenera sola." },
+  work_apps:       { icon: "💼", title: "Trabajo y oficina", plain: "Caché de Office, Teams y WhatsApp. Tus archivos y chats no se tocan." },
+  registry:        { icon: "🧩", title: "Registro", plain: "Entradas que apuntan a programas que ya no existen. Antes se guarda una copia." },
+};
+
+function setEasyStep(n) {
+  document.querySelectorAll("#easySteps .easy-step").forEach(el => {
+    const k = Number(el.dataset.step);
+    el.classList.toggle("active", k === n);
+    el.classList.toggle("done", k < n);
+  });
+}
+
+function invalidateEasyScan() {
+  if (!easyScan) return;
+  easyScan = null;
+  setEasyStep(1);
+  document.getElementById("btnEasyClean").classList.add("hidden");
+  document.getElementById("btnEasyScan").textContent = "🔍 Revisar qué se puede borrar";
+  document.getElementById("easyHeadline").textContent = "Cambiaste la selección";
+  document.getElementById("easySubstat").textContent = "Tocá Revisar de nuevo para ver qué se va a borrar con lo que marcaste.";
 }
 
 function easyPreset(mode) {
@@ -557,23 +590,31 @@ async function runEasyScan() {
 
   const btn = document.getElementById("btnEasyScan");
   btn.disabled = true;
+  document.getElementById("btnEasyClean").disabled = true;
   document.getElementById("easyDoneCard").classList.add("hidden");
   startAnim("scan");
 
   try {
     const r = await invoke("EasyScan", { options });
+    easyScan = { key: JSON.stringify(options), options, r };
     stopAnim("Análisis completado");
+    setEasyStep(2);
     setHealthRing(r.score, "SALUD PC");
 
     document.getElementById("easyHeadline").textContent =
       r.total_bytes > 0 || r.registry_issues > 0
-        ? `Listo para liberar ${fmtBytes(r.total_bytes)}`
+        ? `Podés liberar ${fmtBytes(r.total_bytes)}`
         : "¡Tu PC ya está súper limpia!";
     document.getElementById("easySubstat").textContent =
-      `${r.total_files.toLocaleString()} elementos detectados en ${r.duration_ms} ms. Revisá abajo qué se va a borrar.`;
+      r.total_bytes > 0 || r.registry_issues > 0
+        ? `Encontramos ${r.total_files.toLocaleString()} elementos. Abajo tenés el detalle; al tocar Limpiar te mostramos el resumen para confirmar.`
+        : "No hay nada importante para borrar con lo que marcaste.";
 
-    document.getElementById("btnEasyClean").textContent =
-      r.total_bytes > 0 ? `✨ Limpiar ${fmtBytes(r.total_bytes)}` : "✨ Limpiar Ahora";
+    const cleanBtn = document.getElementById("btnEasyClean");
+    const hasWork = r.total_bytes > 0 || r.registry_issues > 0 || options.ram_optimize;
+    cleanBtn.classList.toggle("hidden", !hasWork);
+    cleanBtn.textContent = r.total_bytes > 0 ? `✨ Limpiar ${fmtBytes(r.total_bytes)}` : "✨ Ver resumen y limpiar";
+    btn.textContent = "🔄 Revisar de nuevo";
 
     // Update each easy card badge
     ["windows_junk", "win_updates", "recycle_bin", "browser_cache", "browser_privacy", "apps_gaming", "work_apps", "registry"].forEach(k => {
@@ -632,17 +673,85 @@ async function runEasyScan() {
     }
 
     toast(`Análisis listo: ${fmtBytes(r.total_bytes)} encontrados.`, "ok");
+    return r;
   } catch (e) {
     stopAnim("Error");
     toast(e.message, "err");
+    return null;
   } finally {
     btn.disabled = false;
+    document.getElementById("btnEasyClean").disabled = false;
   }
 }
 
+// Paso 3: nunca se limpia sin mostrar antes el resumen de lo que se va a borrar.
 async function runEasyClean() {
   const options = getEasyOptions();
   if (!Object.values(options).some(Boolean)) return toast("Marcá al menos una opción para limpiar.", "err");
+  if (!easyScan || easyScan.key !== JSON.stringify(options)) {
+    if (!(await runEasyScan())) return;
+  }
+  openEasyConfirm();
+}
+
+function openEasyConfirm() {
+  const { options, r } = easyScan;
+  const groups = r.groups.filter(g => options[g.key] && (g.files > 0 || g.bytes > 0));
+  document.getElementById("easyConfirmTotal").textContent = fmtBytes(r.total_bytes);
+  document.getElementById("easyConfirmCount").textContent =
+    `${r.total_files.toLocaleString()} elementos en ${groups.length} ${groups.length === 1 ? "categoría" : "categorías"}`;
+  let html = groups.map(g => {
+    const info = EASY_INFO[g.key] || { icon: "🧹", title: g.label, plain: "" };
+    const warns = [];
+    if (g.running_warnings && g.running_warnings.length)
+      warns.push(`Está abierto: ${g.running_warnings.join(", ")}. Lo que esté en uso se saltea; conviene cerrarlo antes.`);
+    if (g.admin_limited_items && g.admin_limited_items.length)
+      warns.push(`Sin permisos de administrador se omite: ${g.admin_limited_items.join(", ")}.`);
+    const size = g.key === "registry"
+      ? `${g.files} entradas`
+      : `${fmtBytes(g.bytes)}<small>${g.files.toLocaleString()} archivos</small>`;
+    const samples = (g.samples || []).slice(0, 8).map(sm =>
+      `<div><span title="${esc(sm.path)}">${esc(sm.path)}</span><span>${sm.bytes > 0 ? fmtBytes(sm.bytes) : ""}</span></div>`).join("");
+    const more = g.files > (g.samples || []).length
+      ? `<div><span>… y ${(g.files - g.samples.length).toLocaleString()} más en las mismas carpetas</span></div>` : "";
+    return `
+      <details class="confirm-item">
+        <summary>
+          <span class="ci-icon">${info.icon}</span>
+          <span><div class="ci-title">${esc(info.title)}</div><div class="ci-plain">${esc(info.plain)}</div></span>
+          <span class="ci-size">${size}</span>
+        </summary>
+        ${warns.map(w => `<div class="ci-warn">⚠️ ${esc(w)}</div>`).join("")}
+        <div class="ci-files">${samples}${more}</div>
+      </details>`;
+  }).join("");
+  if (options.ram_optimize) {
+    html += `
+      <details class="confirm-item">
+        <summary>
+          <span class="ci-icon">⚡</span>
+          <span><div class="ci-title">Liberar memoria</div><div class="ci-plain">Vacía la memoria que los programas no están usando. No borra archivos.</div></span>
+          <span class="ci-size">RAM</span>
+        </summary>
+      </details>`;
+  }
+  document.getElementById("easyConfirmList").innerHTML =
+    html || `<p class="muted">No hay nada para borrar con lo que marcaste.</p>`;
+  const go = document.getElementById("btnEasyConfirm");
+  go.textContent = r.total_bytes > 0 ? `✨ Sí, limpiar ${fmtBytes(r.total_bytes)}` : "✨ Sí, limpiar";
+  go.disabled = !html;
+  setEasyStep(3);
+  document.getElementById("easyConfirmModal").classList.remove("hidden");
+}
+
+function closeEasyConfirm() {
+  document.getElementById("easyConfirmModal").classList.add("hidden");
+  if (easyScan) setEasyStep(2);
+}
+
+async function confirmEasyClean() {
+  const options = easyScan ? easyScan.options : getEasyOptions();
+  document.getElementById("easyConfirmModal").classList.add("hidden");
 
   const btn = document.getElementById("btnEasyClean");
   btn.disabled = true;
@@ -657,7 +766,10 @@ async function runEasyClean() {
     document.getElementById("easyHeadline").textContent = `¡Liberaste ${fmtBytes(r.freed_bytes)}!`;
     document.getElementById("easySubstat").textContent =
       `${r.deleted_files.toLocaleString()} elementos borrados${r.ram_freed_mb > 0 ? ` • ${r.ram_freed_mb.toFixed(0)} MB de RAM liberados` : ""}`;
-    btn.textContent = "✨ Limpiar Ahora";
+    easyScan = null;
+    btn.classList.add("hidden");
+    document.getElementById("btnEasyScan").textContent = "🔍 Revisar qué se puede borrar";
+    setEasyStep(1);
 
     const doneCard = document.getElementById("easyDoneCard");
     doneCard.classList.remove("hidden");
