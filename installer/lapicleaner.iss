@@ -2,7 +2,7 @@
 ; %LOCALAPPDATA%\Programs\LapiCleaner, sin pedir permisos de administrador.
 
 #define MyAppName "LapiCleaner"
-#define MyAppVersion "1.4.0"
+#define MyAppVersion "1.4.1"
 #define MyAppPublisher "GonzaCass"
 #define MyAppURL "https://github.com/GonzaCass/LapiCleaner"
 #define MyAppExeName "lapicleaner.exe"
