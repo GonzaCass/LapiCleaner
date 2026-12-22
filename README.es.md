@@ -2,7 +2,7 @@
 
 # LapiCleaner
 
-Herramienta liviana y portable de limpieza, optimización y mantenimiento para Windows, escrita en **Rust** (~2,3 MB, ejecutable único sin instalador ni servicios en segundo plano).
+Herramienta liviana y portable de limpieza, optimización y mantenimiento para Windows, escrita en **Rust** (menos de 3 MB, sin servicios en segundo plano).
 
 ![LapiCleaner](docs/screenshot.png)
 

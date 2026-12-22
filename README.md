@@ -2,7 +2,7 @@
 
 # LapiCleaner
 
-Lightweight, portable Windows system cleaning, optimization, and maintenance utility written in **Rust** (~2.3 MB single executable, no installer, no background service).
+Lightweight, portable Windows system cleaning, optimization, and maintenance utility written in **Rust** (under 3 MB, no background service).
 
 ![LapiCleaner](docs/screenshot.png)
 
