@@ -27,14 +27,14 @@ Herramienta liviana y portable de limpieza, optimización y mantenimiento para W
 
 ## Descarga
 
-Descargar el instalador `LapiCleaner-Setup-1.4.1.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest). Se instala para tu usuario en `%LOCALAPPDATA%\Programs\LapiCleaner`, sin pedir administrador, y se desinstala desde Configuración de Windows. También está la versión portable `LapiCleaner-1.4.1-portable-windows-x64.exe`.
+Descargar el instalador `LapiCleaner-Setup-1.5.0.exe` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest). Se instala para tu usuario en `%LOCALAPPDATA%\Programs\LapiCleaner`, sin pedir administrador, y se desinstala desde Configuración de Windows. También está la versión portable `LapiCleaner-1.5.0-portable-windows-x64.exe`.
 
 - **Requisitos**: Windows 10 / 11 (x64) con WebView2 (incluido por defecto en Windows).
 - Para funciones administrativas (Paginación, TRIM/Desfrag, Registro HKLM, Servicios), utilizar el botón **Modo Administrador** dentro de la aplicación.
 
 ## Android
 
-LapiCleaner para Android (8.0 o más nuevo) está en [`android/`](android). Usa la misma interfaz en React y nunca borra nada sin mostrártelo antes.
+LapiCleaner para Android (8.0 o más nuevo) está en [`android/`](android). Bajá `LapiCleaner-1.5.0-android.apk` desde [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest) y abrilo en el celular. Usa la misma interfaz en React y nunca borra nada sin mostrártelo antes.
 
 - **Limpiar**: temporales, descargas cortadas, miniaturas, estados de WhatsApp ya vistos, carpetas vacías, instaladores APK y la papelera de fotos.
 - **Caché de las apps**: vacía la de las apps que elijas. Sin root, Android solo lo permite desde los Ajustes de cada app: un servicio de accesibilidad opcional abre esas pantallas y toca «Borrar caché» por vos, con el botón Detener siempre a la vista. El espacio liberado se mide, no se estima.

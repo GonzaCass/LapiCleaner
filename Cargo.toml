@@ -1,6 +1,6 @@
 [package]
 name = "lapicleaner"
-version = "1.4.1"
+version = "1.5.0"
 edition = "2021"
 description = "LapiCleaner - Ultra-lightweight, ad-free Windows cleaner, optimizer, disk analyzer, paging & defrag suite in Rust"
 
