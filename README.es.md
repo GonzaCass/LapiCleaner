@@ -32,6 +32,24 @@ Descargar el instalador `LapiCleaner-Setup-1.4.1.exe` desde [Releases](https://g
 - **Requisitos**: Windows 10 / 11 (x64) con WebView2 (incluido por defecto en Windows).
 - Para funciones administrativas (Paginación, TRIM/Desfrag, Registro HKLM, Servicios), utilizar el botón **Modo Administrador** dentro de la aplicación.
 
+## Android
+
+LapiCleaner para Android (8.0 o más nuevo) está en [`android/`](android). Usa la misma interfaz en React y nunca borra nada sin mostrártelo antes.
+
+- **Limpiar**: temporales, descargas cortadas, miniaturas, estados de WhatsApp ya vistos, carpetas vacías, instaladores APK y la papelera de fotos.
+- **Caché de las apps**: vacía la de las apps que elijas. Sin root, Android solo lo permite desde los Ajustes de cada app: un servicio de accesibilidad opcional abre esas pantallas y toca «Borrar caché» por vos, con el botón Detener siempre a la vista. El espacio liberado se mide, no se estima.
+- **Bases de datos**: compacta las bases SQLite del almacenamiento compartido. Las dañadas o en uso no se tocan.
+- **Archivos y apps**: archivos más grandes, duplicados exactos, tamaño y último uso de cada app, y desinstalar.
+
+Android no deja que una app abra los datos privados de otra sin root, así que esas bases no se pueden compactar.
+
+```bash
+cd android
+./gradlew assembleRelease
+```
+
+Hace falta JDK 17 y el SDK de Android. Sin `android/keystore.properties`, el APK se firma con tu clave de pruebas.
+
 ## Compilar desde el código fuente
 
 ```powershell
@@ -40,3 +58,5 @@ cargo build --release
 ```
 
 El binario optimizado se genera en `target/release/lapicleaner.exe`.
+
+La interfaz está hecha con React y Tailwind en `web/`. El resultado ya viene en el repo, así que Node solo hace falta para cambiarla: `cd web && npm install && npm run build`.

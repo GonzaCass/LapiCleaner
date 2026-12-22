@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cache_service_about">Vacía la caché de tus apps por vos: abre los Ajustes de cada una y toca «Borrar caché». Solo trabaja cuando lo pedís desde LapiCleaner y podés frenarlo en cualquier momento. No lee ni guarda lo que hacés en otras apps.</string>
+</resources>

@@ -26,11 +26,10 @@ use tao::{
 };
 use wry::{http, WebViewBuilder};
 
-const INDEX_HTML: &str = include_str!("../assets/index.html");
-const STYLES_CSS: &str = include_str!("../assets/styles.css");
-const APP_JS: &str = include_str!("../assets/app.js");
-const KIT_CSS: &str = include_str!("../assets/lapi-kit.css");
-const CHROME_JS: &str = include_str!("../assets/window-chrome.js");
+// Interfaz React + Tailwind ya compilada. El código fuente está en web/ (npm run build).
+const INDEX_HTML: &str = include_str!("../assets/ui/index.html");
+const APP_CSS: &str = include_str!("../assets/ui/app.css");
+const APP_JS: &str = include_str!("../assets/ui/app.js");
 
 enum UserEvent {
     IpcResponse(String),
@@ -286,10 +285,8 @@ fn main() -> wry::Result<()> {
         .with_custom_protocol("lapicleaner".into(), move |_id, request| {
             let path = request.uri().path();
             let (mime, body) = match path {
-                "/styles.css" => ("text/css; charset=utf-8", STYLES_CSS.as_bytes()),
+                "/app.css" => ("text/css; charset=utf-8", APP_CSS.as_bytes()),
                 "/app.js" => ("application/javascript; charset=utf-8", APP_JS.as_bytes()),
-                "/lapi-kit.css" => ("text/css; charset=utf-8", KIT_CSS.as_bytes()),
-                "/window-chrome.js" => ("application/javascript; charset=utf-8", CHROME_JS.as_bytes()),
                 _ => ("text/html; charset=utf-8", INDEX_HTML.as_bytes()),
             };
             http::Response::builder()

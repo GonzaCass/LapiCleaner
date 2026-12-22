@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La misma escoba pixel-art de build.rs -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#7C3AED" android:pathData="M67.5,27h4.5v4.5h-4.5zM72,27h4.5v4.5h-4.5zM63,31.5h4.5v4.5h-4.5zM72,31.5h4.5v4.5h-4.5zM58.5,36h4.5v4.5h-4.5zM67.5,36h4.5v4.5h-4.5zM54,40.5h4.5v4.5h-4.5zM63,40.5h4.5v4.5h-4.5z" />
+    <path android:fillColor="#38BDF8" android:pathData="M67.5,31.5h4.5v4.5h-4.5zM63,36h4.5v4.5h-4.5zM58.5,40.5h4.5v4.5h-4.5z" />
+    <path android:fillColor="#DB2777" android:pathData="M49.5,45h4.5v4.5h-4.5zM58.5,45h4.5v4.5h-4.5zM45,49.5h4.5v4.5h-4.5zM58.5,49.5h4.5v4.5h-4.5zM54,54h4.5v4.5h-4.5z" />
+    <path android:fillColor="#F472B6" android:pathData="M54,45h4.5v4.5h-4.5zM49.5,49.5h4.5v4.5h-4.5zM54,49.5h4.5v4.5h-4.5zM49.5,54h4.5v4.5h-4.5z" />
+    <path android:fillColor="#F59E0B" android:pathData="M40.5,54h4.5v4.5h-4.5zM45,54h4.5v4.5h-4.5zM36,58.5h4.5v4.5h-4.5zM45,58.5h4.5v4.5h-4.5zM54,58.5h4.5v4.5h-4.5zM31.5,63h4.5v4.5h-4.5zM40.5,63h4.5v4.5h-4.5zM49.5,63h4.5v4.5h-4.5zM54,63h4.5v4.5h-4.5zM27,67.5h4.5v4.5h-4.5zM36,67.5h4.5v4.5h-4.5zM45,67.5h4.5v4.5h-4.5zM54,67.5h4.5v4.5h-4.5zM27,72h4.5v4.5h-4.5zM36,72h4.5v4.5h-4.5zM45,72h4.5v4.5h-4.5zM31.5,76.5h4.5v4.5h-4.5zM45,76.5h4.5v4.5h-4.5z" />
+    <path android:fillColor="#FDE047" android:pathData="M40.5,58.5h4.5v4.5h-4.5zM49.5,58.5h4.5v4.5h-4.5zM36,63h4.5v4.5h-4.5zM45,63h4.5v4.5h-4.5zM31.5,67.5h4.5v4.5h-4.5zM40.5,67.5h4.5v4.5h-4.5zM49.5,67.5h4.5v4.5h-4.5zM31.5,72h4.5v4.5h-4.5zM49.5,72h4.5v4.5h-4.5z" />
+    <path android:fillColor="#10B981" android:pathData="M36,27h4.5v4.5h-4.5zM31.5,31.5h4.5v4.5h-4.5zM40.5,31.5h4.5v4.5h-4.5zM36,36h4.5v4.5h-4.5zM67.5,72h4.5v4.5h-4.5zM63,76.5h4.5v4.5h-4.5zM72,76.5h4.5v4.5h-4.5zM67.5,81h4.5v4.5h-4.5z" />
+    <path android:fillColor="#00E5FF" android:pathData="M72,49.5h4.5v4.5h-4.5zM67.5,54h4.5v4.5h-4.5zM76.5,54h4.5v4.5h-4.5zM72,58.5h4.5v4.5h-4.5z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M36,31.5h4.5v4.5h-4.5zM72,54h4.5v4.5h-4.5zM67.5,76.5h4.5v4.5h-4.5z" />
+</vector>

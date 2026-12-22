@@ -32,6 +32,24 @@ Download the installer `LapiCleaner-Setup-1.4.1.exe` from [Releases](https://git
 - **Requirements**: Windows 10 / 11 (x64) with WebView2 (pre-installed on Windows).
 - For elevated operations (Paging, TRIM/Defrag, HKLM Registry, Services), use the in-app **Administrator Mode** button.
 
+## Android
+
+LapiCleaner for Android (8.0 or newer) lives in [`android/`](android). It shares the React interface and never deletes anything before showing it to you.
+
+- **Clean**: temporary files, cut-off downloads, thumbnails, viewed WhatsApp statuses, empty folders, APK installers and the photo trash.
+- **App cache**: empties the cache of the apps you pick. Without root, Android only allows this from each app's settings page, so an optional accessibility service opens those pages and taps "Clear cache" for you, with a Stop button always visible. The space freed is measured, not estimated.
+- **Databases**: compacts SQLite databases in shared storage. Damaged or in-use databases are left untouched.
+- **Files and apps**: largest files, exact duplicates, size and last use of each app, and uninstalling.
+
+Android does not let any app open another app's private data without root, so those databases cannot be compacted.
+
+```bash
+cd android
+./gradlew assembleRelease
+```
+
+It needs JDK 17 and the Android SDK. Without `android/keystore.properties` the APK is signed with your debug key.
+
 ## Build from source
 
 ```powershell
@@ -39,3 +57,5 @@ cargo build --release
 ```
 
 The optimized standalone executable is written to `target/release/lapicleaner.exe`.
+
+The interface is built with React and Tailwind from `web/`. Its output is committed, so Node is only needed to change it: `cd web && npm install && npm run build`.

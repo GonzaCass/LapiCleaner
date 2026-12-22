@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "../kit/theme.css";
+/* La raíz de Vite es web/mobile: el código que usa clases está acá. */
+@source "./";
+@source "../kit";
+@source "../BrandIcon.tsx";
+
+@theme { --font-sans: Roboto, system-ui, sans-serif; --font-display: Roboto, system-ui, sans-serif; }
+@layer base {
+  body { font-size: 15px; -webkit-tap-highlight-color: transparent; }
+  ::-webkit-scrollbar { display: none; }
+}

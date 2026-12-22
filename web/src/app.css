@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "./kit/theme.css";
+@source not "./mobile";
+
+@theme {
+  --animate-sweep: sweep 1.6s linear infinite;
+  @keyframes sweep { to { transform: rotate(360deg); } }
+}
