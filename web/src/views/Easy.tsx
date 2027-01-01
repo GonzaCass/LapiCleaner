@@ -1,7 +1,8 @@
 import { Briefcase, Check, ChevronDown, Cookie, Gamepad2, Globe, Lock, PartyPopper, Puzzle, Recycle, RefreshCw, ScanSearch, ShieldCheck, Sparkles, Trash2, TriangleAlert, Zap, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import type { EasyCleanResult, EasyGroup, EasyScanResult } from "../api";
+import type { CleanResult, EasyCleanResult, EasyGroup, EasyScanResult } from "../api";
 import { HelpDot, PathRow, useApp } from "../context";
+import { CloseNotice, Leftovers, namesOf, ProgramsCard, type Retry } from "../Programs";
 import { toast, toastError } from "../kit/feedback";
 import { invoke } from "../kit/ipc";
 import { cn, fmtBytes, num, plural } from "../kit/lib";
@@ -26,7 +27,7 @@ const preset = (pick: (k: Key) => boolean) => Object.fromEntries(KEYS.map(k => [
 const groupSize = (g: EasyGroup) => (g.key === "registry" ? plural(g.files, "entrada", "entradas") : fmtBytes(g.bytes));
 
 export function EasyView() {
-  const { isAdmin, refresh, elevate } = useApp();
+  const { isAdmin, refresh } = useApp();
   const [options, setOptions] = useState<Options>(() => preset(k => OPTIONS[k].on));
   const [scan, setScan] = useState<EasyScanResult | null>(null);
   const [stale, setStale] = useState(false);
@@ -34,6 +35,8 @@ export function EasyView() {
   const [progress, setProgress] = useState({ pct: 0, text: "" });
   const [confirming, setConfirming] = useState(false);
   const [done, setDone] = useState<EasyCleanResult | null>(null);
+  /** Programas que se cierran antes de limpiar. Nunca vienen marcados. */
+  const [close, setClose] = useState(new Set<string>());
 
   useEffect(() => {
     window.__lapiProgress = ev => setProgress(p => ({ pct: ev.pct ?? p.pct, text: ev.text || p.text }));
@@ -53,15 +56,27 @@ export function EasyView() {
 
   const runScan = async () => {
     if (!KEYS.some(k => options[k])) return toast("Marcá al menos una opción.", "err");
-    setWork("scan"); setDone(null);
+    setWork("scan"); setDone(null); setClose(new Set());
     try { setScan(await invoke<EasyScanResult>("EasyScan", { options })); setStale(false); } catch (e) { toastError(e); } finally { setWork(null); }
   };
   const runClean = async () => {
     setConfirming(false); setWork("clean"); setProgress({ pct: 8, text: "Empezando a limpiar…" });
     try {
-      const result = await invoke<EasyCleanResult>("EasyClean", { options });
+      const result = await invoke<EasyCleanResult>("EasyClean", { options, close: [...close] });
       setDone(result); setScan(null); refresh();
       toast(`Listo: ${fmtBytes(result.freed_bytes)} liberados.`);
+    } catch (e) { toastError(e); } finally { setWork(null); }
+  };
+
+  /** Cierra lo elegido y repite solo lo que había quedado en uso. */
+  const retry: Retry = async (ids, force) => {
+    if (!done) return;
+    setWork("clean"); setProgress({ pct: 8, text: "Cerrando programas…" });
+    try {
+      const r = await invoke<CleanResult>("CleanerClean", { rule_ids: done.pending_rules, close: ids, force });
+      setDone({ ...done, ...r, freed_bytes: done.freed_bytes + r.total_freed_bytes, deleted_files: done.deleted_files + r.total_deleted_files, skipped_denied: Math.max(done.skipped_denied, r.skipped_denied) });
+      refresh();
+      toast(r.total_freed_bytes ? `${fmtBytes(r.total_freed_bytes)} más liberados.` : "No se pudo borrar nada más.", r.total_freed_bytes ? "ok" : "err");
     } catch (e) { toastError(e); } finally { setWork(null); }
   };
 
@@ -69,7 +84,7 @@ export function EasyView() {
   const found = !!scan && (scan.total_bytes > 0 || scan.registry_issues > 0);
   const step = confirming || work === "clean" ? 3 : scan ? 2 : 1;
   const score = done?.new_score ?? scan?.score;
-  const skipped = done ? done.skipped_locked + done.registry_failed : 0;
+  const closing = namesOf(scan?.programs ?? [], close);
 
   let headline: ReactNode = "Dejá tu PC más liviana";
   let detail = "Marcá qué querés limpiar y tocá Revisar. Antes de borrar te mostramos la lista completa para que la confirmes.";
@@ -111,17 +126,14 @@ export function EasyView() {
         </div>
       </section>
 
+      {scan && !work && <ProgramsCard programs={scan.programs} picked={close} onChange={setClose} />}
+
       {done && (
         <Card title="Limpieza terminada" icon={<PartyPopper />}>
-          <ul className="grid gap-2 text-[13px]">
+          <Leftovers key={done.freed_bytes + done.skipped_locked} left={done} busy={!!work} onRetry={retry}><ul className="grid gap-2 text-[13px]">
             {(done.summary_lines.length ? done.summary_lines : ["Limpieza aplicada."]).map((line, i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-ok" />{line}</li>)}
-            {skipped > 0 && (
-              <li className="flex items-center gap-2 text-warn"><TriangleAlert className="size-4 shrink-0" />
-                {plural(skipped, "elemento quedó sin borrar", "elementos quedaron sin borrar")} porque {done.is_admin ? "estaban en uso." : "estaban en uso o hace falta ser administrador."}
-                {!done.is_admin && <Button size="sm" onClick={elevate}>Reiniciar como admin</Button>}
-              </li>
-            )}
-          </ul>
+            {done.registry_failed > 0 && <li className="flex gap-2 text-warn"><TriangleAlert className="mt-0.5 size-4 shrink-0" />{plural(done.registry_failed, "entrada del registro no se pudo", "entradas del registro no se pudieron")} quitar{done.is_admin ? "" : " sin ser administrador"}.</li>}
+          </ul></Leftovers>
         </Card>
       )}
 
@@ -173,6 +185,7 @@ export function EasyView() {
           <span className="text-[13px] text-muted">{plural(scan?.total_files ?? 0, "elemento", "elementos")} en {plural(groups.length, "categoría", "categorías")}</span>
         </div>
         <Groups groups={groups} />
+        <CloseNotice names={closing} />
         {options.ram_optimize && <p className="flex items-center gap-3 border-t px-1 py-3 text-[13px]"><Zap className="size-4 text-accent" />También se libera memoria. Eso no borra archivos.</p>}
         <p className="mt-3 flex gap-2.5 rounded-lg bg-ok/7 p-3 text-[13px] leading-relaxed"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-ok" />Tus documentos, fotos, descargas y contraseñas no se tocan.{options.registry && " Antes de limpiar el registro se guarda una copia para poder deshacerlo."}</p>
       </Modal>
@@ -198,7 +211,6 @@ function Groups({ groups }: { groups: EasyGroup[] }) {
               {g.samples.map((s, i) => <PathRow key={i} path={s.path} size={s.bytes > 0 ? fmtBytes(s.bytes) : ""} />)}
               {g.files > g.samples.length && <p className="pt-1 text-[12px] text-subtle">y {num(g.files - g.samples.length)} más en las mismas carpetas</p>}
             </div>
-            {g.running_warnings?.length > 0 && <Notice>Está abierto: {g.running_warnings.join(", ")}. Lo que esté en uso se saltea, conviene cerrarlo antes.</Notice>}
             {g.admin_limited_items?.length > 0 && <Notice>Sin permisos de administrador se omite: {g.admin_limited_items.join(", ")}.</Notice>}
           </details>
         );

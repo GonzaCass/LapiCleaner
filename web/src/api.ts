@@ -4,9 +4,15 @@ export type Overview = {
   used_memory_bytes: number; total_memory_bytes: number; uptime_seconds: number; is_admin: boolean; drives: Drive[];
 };
 export type Sample = { path: string; bytes: number };
+/** Un programa que tiene abiertos archivos de la limpieza. */
+export type ProgramUse = { id: string; name: string; exe: string; files: number; bytes: number; closable: boolean; why: "system" | "service" | "self" | "background" | "unknown" | null };
+export type CloseResult = { id: string; name: string; closed: boolean; reason: "waiting" | "elevated" | "refused" | null };
+/** Lo que quedó sin borrar después de limpiar. */
+export type CleanLeft = { skipped_locked: number; skipped_denied: number; programs: ProgramUse[]; pending_rules: string[]; closed: CloseResult[] };
+export type CleanResult = CleanLeft & { total_deleted_files: number; total_freed_bytes: number; duration_ms: number };
 export type EasyGroup = { key: string; label: string; files: number; bytes: number; samples: Sample[]; running_warnings: string[]; admin_limited_items: string[] };
-export type EasyScanResult = { total_bytes: number; total_files: number; registry_issues: number; score: number; groups: EasyGroup[] };
-export type EasyCleanResult = { freed_bytes: number; deleted_files: number; ram_freed_mb: number; new_score: number; summary_lines: string[]; is_admin: boolean; skipped_locked: number; registry_failed: number };
+export type EasyScanResult = { total_bytes: number; total_files: number; registry_issues: number; score: number; groups: EasyGroup[]; programs: ProgramUse[] };
+export type EasyCleanResult = CleanLeft & { freed_bytes: number; deleted_files: number; ram_freed_mb: number; new_score: number; summary_lines: string[]; is_admin: boolean; registry_failed: number };
 export type Rule = { id: string; name: string; description: string; category: string; default_enabled: boolean; requires_admin: boolean; warning: string | null };
 export type RuleStat = { id: string; name: string; files_found: number; bytes_found: number; target_locations: string[]; sample_items: Sample[]; running_processes: string[] };
 export type RegIssue = { id: string; category: string; hive: string; key_path: string; value_name: string | null; data_preview: string; reason: string };

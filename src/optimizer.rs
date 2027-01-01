@@ -90,7 +90,7 @@ pub fn optimize_ram() -> RamOptimizeResult {
     }
 }
 
-const PROTECTED_PROCS: &[&str] = &[
+pub const PROTECTED_PROCS: &[&str] = &[
     "system",
     "registry",
     "smss.exe",

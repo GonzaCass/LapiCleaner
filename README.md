@@ -9,6 +9,7 @@ Lightweight, portable Windows system cleaning, optimization, and maintenance uti
 ## Modes
 
 - **Easy Mode**: select what to include via checkboxes (*Windows Junk*, *Windows Updates*, *Recycle Bin*, *Browser Cache*, *Apps & Games*, *Work & Office*, *Cookies & History*, *Registry*, and *Free RAM*), inspect **the exact list of files and sizes to be removed** before cleaning, and execute in one click.
+- **Open programs**: the scan names the programs holding files, and a checkbox lets you pick which ones to close before cleaning. The result shows what was left and who was using it.
 - **Pro Mode**: unlocks the complete 10-tool maintenance suite.
 - **Built-in `?` technical guide**: every section and card includes a `?` button detailing the underlying Win32 APIs, target paths, registry keys, and safety guarantees.
 
@@ -27,14 +28,14 @@ Lightweight, portable Windows system cleaning, optimization, and maintenance uti
 
 ## Download
 
-Download the installer `LapiCleaner-Setup-1.5.0.exe` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest). It installs per user into `%LOCALAPPDATA%\Programs\LapiCleaner` without admin rights and uninstalls from Windows Settings. A portable `LapiCleaner-1.5.0-portable-windows-x64.exe` is also available.
+Download the installer `LapiCleaner-Setup-1.6.0.exe` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest). It installs per user into `%LOCALAPPDATA%\Programs\LapiCleaner` without admin rights and uninstalls from Windows Settings. A portable `LapiCleaner-1.6.0-portable-windows-x64.exe` is also available.
 
 - **Requirements**: Windows 10 / 11 (x64) with WebView2 (pre-installed on Windows).
 - For elevated operations (Paging, TRIM/Defrag, HKLM Registry, Services), use the in-app **Administrator Mode** button.
 
 ## Android
 
-LapiCleaner for Android (8.0 or newer) lives in [`android/`](android). Download `LapiCleaner-1.5.0-android.apk` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest) and open it on the phone. It shares the React interface and never deletes anything before showing it to you.
+LapiCleaner for Android (8.0 or newer) lives in [`android/`](android). Download `LapiCleaner-1.6.0-android.apk` from [Releases](https://github.com/GonzaCass/LapiCleaner/releases/latest) and open it on the phone. It shares the React interface and never deletes anything before showing it to you.
 
 - **Clean**: temporary files, cut-off downloads, thumbnails, viewed WhatsApp statuses, empty folders, APK installers and the photo trash.
 - **App cache**: empties the cache of the apps you pick. Without root, Android only allows this from each app's settings page, so an optional accessibility service opens those pages and taps "Clear cache" for you, with a Stop button always visible. The space freed is measured, not estimated.

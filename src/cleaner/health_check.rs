@@ -1,4 +1,5 @@
 use crate::cleaner::{list_rule_metadata, scan_rules, SampleFileItem};
+use crate::cleaner::usage::{CloseResult, ProgramUse};
 use crate::registry;
 use serde::{Deserialize, Serialize};
 
@@ -38,6 +39,7 @@ pub struct EasyScanReport {
     pub duration_ms: u64,
     pub is_admin: bool,
     pub groups: Vec<EasyGroupPreview>,
+    pub programs: Vec<ProgramUse>,
 }
 
 #[derive(Debug, Serialize)]
@@ -45,6 +47,10 @@ pub struct EasyCleanResult {
     pub deleted_files: u64,
     pub freed_bytes: u64,
     pub skipped_locked: u64,
+    pub skipped_denied: u64,
+    pub programs: Vec<ProgramUse>,
+    pub pending_rules: Vec<String>,
+    pub closed: Vec<CloseResult>,
     pub registry_fixed: usize,
     pub registry_failed: usize,
     pub ram_freed_mb: f64,
@@ -145,6 +151,7 @@ pub fn run_easy_scan(opts: &EasyModeOptions) -> EasyScanReport {
             total_bytes: 0,
             duration_ms: 0,
             results: vec![],
+            programs: vec![],
         }
     } else {
         scan_rules(&all_ids)
@@ -247,10 +254,11 @@ pub fn run_easy_scan(opts: &EasyModeOptions) -> EasyScanReport {
         duration_ms: start.elapsed().as_millis() as u64,
         is_admin: elevated,
         groups: groups_out,
+        programs: scan.programs,
     }
 }
 
-pub fn run_easy_clean_with_progress<F>(opts: &EasyModeOptions, mut on_progress: F) -> EasyCleanResult
+pub fn run_easy_clean_with_progress<F>(opts: &EasyModeOptions, close: &[String], mut on_progress: F) -> EasyCleanResult
 where
     F: FnMut(u8, &str),
 {
@@ -261,16 +269,24 @@ where
     let mut deleted_files = 0u64;
     let mut freed_bytes = 0u64;
     let mut skipped_locked = 0u64;
+    let mut skipped_denied = 0u64;
+    let mut programs = Vec::new();
+    let mut pending_rules = Vec::new();
+    let mut closed = Vec::new();
     let mut summary_lines = Vec::new();
 
     if !all_ids.is_empty() {
         on_progress(10, "Limpiando archivos y cachés...");
-        let res = crate::cleaner::clean_rules_with_progress(&all_ids, |pct, msg| {
+        let res = crate::cleaner::close_and_clean(&all_ids, close, false, |pct, msg| {
             on_progress(pct, msg);
         });
         deleted_files = res.total_deleted_files;
         freed_bytes = res.total_freed_bytes;
         skipped_locked = res.skipped_locked;
+        skipped_denied = res.skipped_denied;
+        programs = res.programs;
+        pending_rules = res.pending_rules;
+        closed = res.closed;
         summary_lines.extend(res.details);
     }
 
@@ -316,6 +332,10 @@ where
         deleted_files,
         freed_bytes,
         skipped_locked,
+        skipped_denied,
+        programs,
+        pending_rules,
+        closed,
         registry_fixed,
         registry_failed,
         ram_freed_mb,

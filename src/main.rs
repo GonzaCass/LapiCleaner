@@ -84,8 +84,8 @@ fn dispatch_command(
         IpcCommand::EasyScan { options } => {
             Ok(serde_json::to_value(cleaner::health_check::run_easy_scan(&options)).unwrap())
         }
-        IpcCommand::EasyClean { options } => {
-            let res = cleaner::health_check::run_easy_clean_with_progress(&options, |pct, msg| {
+        IpcCommand::EasyClean { options, close } => {
+            let res = cleaner::health_check::run_easy_clean_with_progress(&options, &close, |pct, msg| {
                 emit_progress(proxy, pct, msg);
             });
             Ok(serde_json::to_value(res).unwrap())
@@ -98,8 +98,9 @@ fn dispatch_command(
         IpcCommand::CleanerScan { rule_ids } => {
             Ok(serde_json::to_value(cleaner::scan_rules(&rule_ids)).unwrap())
         }
-        IpcCommand::CleanerClean { rule_ids } => {
-            Ok(serde_json::to_value(cleaner::clean_rules(&rule_ids)).unwrap())
+        IpcCommand::CleanerClean { rule_ids, close, force } => {
+            let res = cleaner::close_and_clean(&rule_ids, &close, force, |pct, msg| emit_progress(proxy, pct, msg));
+            Ok(serde_json::to_value(res).unwrap())
         }
 
         // Registry

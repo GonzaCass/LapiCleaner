@@ -16,12 +16,22 @@ pub enum IpcCommand {
     },
     EasyClean {
         options: crate::cleaner::health_check::EasyModeOptions,
+        /// Programas que la persona eligió cerrar antes de limpiar.
+        #[serde(default)]
+        close: Vec<String>,
     },
 
     // Custom Clean (CCleaner-style rule engine)
     GetCleanerRules,
     CleanerScan { rule_ids: Vec<String> },
-    CleanerClean { rule_ids: Vec<String> },
+    CleanerClean {
+        rule_ids: Vec<String>,
+        #[serde(default)]
+        close: Vec<String>,
+        /// Terminar los elegidos que no quieran cerrarse.
+        #[serde(default)]
+        force: bool,
+    },
 
     // Registry Cleaner
     RegistryScan { categories: Vec<String> },

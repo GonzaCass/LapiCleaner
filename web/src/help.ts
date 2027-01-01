@@ -5,7 +5,7 @@ export const HELP: Record<string, Help> = {
     title: "Limpieza Rápida (Modo Fácil)",
     tech: "Ejecuta en paralelo (multi-hilo en Rust) las categorías seleccionadas: borra archivos temporales/cachés, compacta bases SQLite de navegadores cerrados, limpia claves obsoletas del Registro con backup automático y recorta memoria RAM ociosa.",
     targets: "Solo las tarjetas que dejes tildadas. Antes de borrar, 'Analizar' te muestra el listado real de archivos y tamaños.",
-    safe: "Nunca borra documentos personales, fotos, descargas ni programas instalados. Los archivos en uso por Windows se omiten sin error."
+    safe: "Nunca borra documentos personales, fotos, descargas ni programas instalados. Si un programa abierto está usando archivos, te dice cuál es y vos elegís si cerrarlo. Nunca cierra nada que no marques."
   },
   card_windows_junk: {
     title: "Basura de Windows",

@@ -1,15 +1,16 @@
 pub mod actions;
 pub mod health_check;
 pub mod rules;
+pub mod usage;
 
 use crate::cleaner::rules::{build_all_rules, CleanerRule, CleanerRuleMeta, FileTarget, SpecialAction};
 use crate::win_util::{expand_env_vars, wildcard_match};
 use rayon::prelude::*;
 use serde::Serialize;
+use crate::cleaner::usage::{classify, close_programs, is_in_use, Blocked, CloseResult, ProgramUse, Snapshot};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
-use sysinfo::System;
 use walkdir::WalkDir;
 
 #[derive(Debug, Clone, Serialize)]
@@ -29,6 +30,12 @@ pub struct RuleScanResult {
     pub requires_admin: bool,
     pub sample_items: Vec<SampleFileItem>,
     pub target_locations: Vec<String>,
+    /// Archivos que hoy no se podrían borrar porque otro programa los tiene abiertos.
+    #[serde(skip)]
+    pub locked: Vec<(PathBuf, u64)>,
+    /// Programas abiertos que frenan esta regla aunque no traben archivos.
+    #[serde(skip)]
+    pub needs_closed: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -37,13 +44,22 @@ pub struct CleanerScanSummary {
     pub total_bytes: u64,
     pub duration_ms: u64,
     pub results: Vec<RuleScanResult>,
+    pub programs: Vec<ProgramUse>,
 }
 
 #[derive(Debug, Serialize)]
 pub struct CleanerCleanSummary {
     pub total_deleted_files: u64,
     pub total_freed_bytes: u64,
+    /// En uso por otro programa.
     pub skipped_locked: u64,
+    /// Sin permiso para borrarlos.
+    pub skipped_denied: u64,
+    /// Quiénes usan lo que quedó.
+    pub programs: Vec<ProgramUse>,
+    /// Reglas a las que les quedó algo en uso, para volver a intentar solo esas.
+    pub pending_rules: Vec<String>,
+    pub closed: Vec<CloseResult>,
     pub duration_ms: u64,
     pub details: Vec<String>,
 }
@@ -102,18 +118,9 @@ fn collect_target_files(target: &FileTarget) -> Vec<(PathBuf, u64)> {
     found
 }
 
-fn get_running_process_names() -> HashSet<String> {
-    let mut sys = System::new();
-    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
-    sys.processes()
-        .values()
-        .map(|p| p.name().to_string_lossy().to_lowercase())
-        .collect()
-}
-
 pub fn scan_rules(rule_ids: &[String]) -> CleanerScanSummary {
     let start = std::time::Instant::now();
-    let running = get_running_process_names();
+    let running = Snapshot::take();
     let id_set: HashSet<&str> = rule_ids.iter().map(|s| s.as_str()).collect();
     let all_rules: Vec<CleanerRule> = build_all_rules()
         .into_iter()
@@ -127,12 +134,14 @@ pub fn scan_rules(rule_ids: &[String]) -> CleanerScanSummary {
             let mut bytes_found = 0u64;
             let mut top_samples: Vec<SampleFileItem> = Vec::new();
             let mut target_locations: Vec<String> = Vec::new();
+            let mut locked: Vec<(PathBuf, u64)> = Vec::new();
 
             for t in &rule.file_targets {
                 let items = collect_target_files(t);
                 if !items.is_empty() && target_locations.len() < 4 {
                     target_locations.push(t.base_dir.clone());
                 }
+                locked.par_extend(items.par_iter().filter(|(p, _)| is_in_use(p)).cloned());
                 for (p, sz) in items {
                     files_found += 1;
                     bytes_found += sz;
@@ -249,9 +258,10 @@ pub fn scan_rules(rule_ids: &[String]) -> CleanerScanSummary {
                 .meta
                 .active_processes
                 .iter()
-                .filter(|p| running.contains(&p.to_lowercase()))
+                .filter(|p| running.is_running(p))
                 .cloned()
                 .collect();
+            let needs_closed = if matches!(rule.special_action, Some(SpecialAction::CompactBrowserSqlite(_))) { active.clone() } else { Vec::new() };
 
             RuleScanResult {
                 id: rule.meta.id.clone(),
@@ -263,6 +273,8 @@ pub fn scan_rules(rule_ids: &[String]) -> CleanerScanSummary {
                 requires_admin: rule.meta.requires_admin,
                 sample_items: top_samples,
                 target_locations,
+                locked,
+                needs_closed,
             }
         })
         .collect();
@@ -270,7 +282,11 @@ pub fn scan_rules(rule_ids: &[String]) -> CleanerScanSummary {
     let total_files = results.iter().map(|r| r.files_found).sum();
     let total_bytes = results.iter().map(|r| r.bytes_found).sum();
 
+    let locked: Vec<(PathBuf, u64)> = results.iter().flat_map(|r| r.locked.iter().cloned()).collect();
+    let also: Vec<String> = results.iter().flat_map(|r| r.needs_closed.iter().cloned()).collect();
+
     CleanerScanSummary {
+        programs: running.programs(&locked, &also),
         total_files,
         total_bytes,
         duration_ms: start.elapsed().as_millis() as u64,
@@ -278,8 +294,15 @@ pub fn scan_rules(rule_ids: &[String]) -> CleanerScanSummary {
     }
 }
 
-pub fn clean_rules(rule_ids: &[String]) -> CleanerCleanSummary {
-    clean_rules_with_progress(rule_ids, |_, _| {})
+/// Cierra los programas elegidos y después limpia.
+pub fn close_and_clean<F>(rule_ids: &[String], close: &[String], force: bool, mut on_progress: F) -> CleanerCleanSummary
+where
+    F: FnMut(u8, &str),
+{
+    let closed = close_programs(close, force, |msg| on_progress(6, msg));
+    let mut res = clean_rules_with_progress(rule_ids, on_progress);
+    res.closed = closed;
+    res
 }
 
 pub fn clean_rules_with_progress<F>(rule_ids: &[String], mut on_progress: F) -> CleanerCleanSummary
@@ -287,7 +310,7 @@ where
     F: FnMut(u8, &str),
 {
     let start = std::time::Instant::now();
-    let running = get_running_process_names();
+    let running = Snapshot::take();
     let id_set: HashSet<&str> = rule_ids.iter().map(|s| s.as_str()).collect();
     let selected: Vec<CleanerRule> = build_all_rules()
         .into_iter()
@@ -297,7 +320,9 @@ where
     let total_rules = selected.len().max(1);
     let mut total_deleted = 0u64;
     let mut total_freed = 0u64;
-    let mut skipped_locked = 0u64;
+    let mut locked: Vec<(PathBuf, u64)> = Vec::new();
+    let mut pending_rules: Vec<String> = Vec::new();
+    let mut skipped_denied = 0u64;
     let mut details = Vec::new();
 
     for (idx, rule) in selected.into_iter().enumerate() {
@@ -311,7 +336,7 @@ where
             .meta
             .active_processes
             .iter()
-            .any(|p| running.contains(&p.to_lowercase()));
+            .any(|p| running.is_running(p));
 
         // Collect and delete files in parallel per rule for blazing speed
         let all_files: Vec<(PathBuf, u64)> = rule
@@ -320,20 +345,31 @@ where
             .flat_map(|t| collect_target_files(t))
             .collect();
 
-        let (del_cnt, freed_sz, lock_cnt) = all_files
-            .par_iter()
-            .fold(
-                || (0u64, 0u64, 0u64),
-                |(d, f, l), (p, sz)| match std::fs::remove_file(p) {
-                    Ok(()) => (d + 1, f + *sz, l),
-                    Err(_) => (d, f, l + 1),
-                },
-            )
-            .reduce(|| (0, 0, 0), |(d1, f1, l1), (d2, f2, l2)| (d1 + d2, f1 + f2, l1 + l2));
-
-        rule_deleted += del_cnt;
-        rule_freed += freed_sz;
-        skipped_locked += lock_cnt;
+        let failed: Vec<(PathBuf, u64, Option<Blocked>)> = all_files
+            .into_par_iter()
+            .map(|(p, sz)| match std::fs::remove_file(&p) {
+                Ok(()) => (PathBuf::new(), sz, None),
+                Err(e) => {
+                    let why = classify(&p, &e);
+                    (p, sz, Some(why))
+                }
+            })
+            .collect();
+        let locked_before = locked.len();
+        for (p, sz, why) in failed {
+            match why {
+                None => {
+                    rule_deleted += 1;
+                    rule_freed += sz;
+                }
+                Some(Blocked::InUse) => locked.push((p, sz)),
+                Some(Blocked::Denied) => skipped_denied += 1,
+                Some(Blocked::Gone) => {}
+            }
+        }
+        if locked.len() > locked_before {
+            pending_rules.push(rule.meta.id.clone());
+        }
 
         if let Some(action) = &rule.special_action {
             match action {
@@ -442,10 +478,15 @@ where
         }
     }
 
+    let programs = if locked.is_empty() { Vec::new() } else { Snapshot::take().programs(&locked, &[]) };
     CleanerCleanSummary {
         total_deleted_files: total_deleted,
         total_freed_bytes: total_freed,
-        skipped_locked,
+        skipped_locked: locked.len() as u64,
+        skipped_denied,
+        programs,
+        pending_rules,
+        closed: Vec::new(),
         duration_ms: start.elapsed().as_millis() as u64,
         details,
     }
