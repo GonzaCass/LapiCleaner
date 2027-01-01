@@ -77,7 +77,7 @@ export function App() {
   return (
     <AppContext value={{ overview, isAdmin, refresh, help: setHelpKey, elevate }}>
       <ResizeEdges maximized={maximized} />
-      <div className="grid h-full grid-cols-[232px_minmax(0,1fr)]">
+      <div className="grid h-full grid-cols-[232px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
         <aside className="flex min-h-0 flex-col gap-3.5 overflow-y-auto border-r bg-rail p-3">
           <div data-drag className="flex items-center gap-3 px-1.5 pt-1.5">
             <BrandIcon className="size-8.5" />
@@ -113,7 +113,7 @@ export function App() {
           </div>
         </aside>
 
-        <main className="flex min-w-0 flex-col">
+        <main className="flex min-h-0 min-w-0 flex-col">
           <header data-drag className="flex h-14 shrink-0 items-center justify-between gap-4 border-b pr-2.5 pl-6">
             <div className="flex min-w-0 items-center gap-1.5">
               <h1 className="truncate text-[17px] font-semibold">{TABS[tab].title}</h1>
